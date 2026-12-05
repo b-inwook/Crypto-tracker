@@ -1116,7 +1116,114 @@
       margin-left: 4px;
     }
 
-    /* Forms in My Position Tab (KRW Auto-USD Conversion) */
+    /* Forms in My Position Tab (Multi-Exchange Portfolio & KRW Auto-USD Conversion) */
+    .pf-exchange-block {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 11px;
+      margin-bottom: 9px;
+    }
+    .pf-ex-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .pf-ex-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+    .pf-dist-bar {
+      display: flex;
+      height: 6px;
+      border-radius: 5px;
+      overflow: hidden;
+      background: var(--border);
+      margin: 7px 0 5px;
+    }
+    .pf-dist-upbit { background: var(--blue); transition: width 0.3s; }
+    .pf-dist-bithumb { background: var(--gold); transition: width 0.3s; }
+    .pf-dist-upbit-stake { background: var(--purple); transition: width 0.3s; }
+    .pf-dist-bithumb-stake { background: var(--green); transition: width 0.3s; }
+    .pf-dist-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      font-size: 10.5px;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+    .pf-quick-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .pf-quick-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.15s;
+    }
+    .pf-quick-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .pf-quick-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+    .pf-backup-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+    .pf-security-note {
+      font-size: 10.5px;
+      color: var(--text-sub);
+      line-height: 1.45;
+      background: var(--surface-2);
+      border-radius: 7px;
+      padding: 7px 9px;
+      margin-bottom: 9px;
+    }
+    .sheet-panel.pf-modal-panel {
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+    .pf-raw-extract-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--text-sub);
+      margin-bottom: 9px;
+      white-space: pre-line;
+    }
+    .pf-warn-banner {
+      margin-top: 7px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      background: var(--gold-dim);
+      border: 1px solid rgba(252, 213, 53, 0.35);
+      color: var(--gold);
+      font-size: 11px;
+      line-height: 1.45;
+      font-weight: 600;
+    }
     .fx-rate-pill {
       display: inline-flex;
       align-items: center;
@@ -1146,18 +1253,31 @@
       color: var(--text-sub);
       margin-bottom: 4px;
     }
-    .form-group input[type="number"] {
+    .form-group input[type="number"],
+    .form-group input[type="text"],
+    .form-group input[type="password"],
+    .form-group select,
+    .form-group textarea {
       width: 100%;
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 8px;
       padding: 9px 10px;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
+      font-family: inherit;
       font-variant-numeric: tabular-nums;
     }
-    .form-group input[type="number"]:focus {
+    .form-group textarea {
+      font-size: 12px;
+      font-weight: 500;
+      resize: vertical;
+      line-height: 1.45;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
       outline: none;
       border-color: var(--gold);
     }
@@ -1784,66 +1904,167 @@
        TAB 4: MY POSITION (KRW INPUT -> AUTO USD SYNC) & ALERTS
        ===================================================== -->
   <section class="tab-section" id="tab-position">
-    <!-- My Average Price Card (KRW Primary + Auto USD Conversion) -->
+    <!-- My Portfolio & Unified Average Price Card (Upbit + Bithumb + Staking) -->
     <div class="card">
       <div class="card-header">
         <div class="card-title">
           <svg class="icon" viewBox="0 0 24 24"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5Z"></path></svg>
-          <span id="pos-card-title">BTC 내 매수평균가 (원화 기준 입력)</span>
-          <button type="button" class="help-btn" onclick="openHelp('avg_line')">?</button>
+          <span id="pos-card-title">BTC 통합 포트폴리오 & 평단</span>
+          <button type="button" class="help-btn" onclick="openHelp('portfolio_engine')">?</button>
         </div>
-        <span class="badge-tag green">자동 환율 연동</span>
+        <span class="badge-tag green" id="pos-completeness-badge">자동 환율 연동</span>
       </div>
 
       <div class="fx-rate-pill" id="pos-fx-badge">적용 환율: 1 USDT = ₩1,450</div>
 
-      <!-- BTC Inputs -->
+      <div class="pf-quick-bar">
+        <button type="button" class="pf-quick-btn" onclick="openTextImportModal()">📋 거래소 텍스트 자동입력</button>
+        <button type="button" class="pf-quick-btn" id="btn-vision-upload" onclick="triggerVisionUpload()">📷 스크린샷 AI 인식</button>
+      </div>
+      <input type="file" id="pf-vision-file" accept="image/*" multiple style="display:none;" onchange="handleVisionFileChange(event)" />
+
+      <!-- BTC Multi-Exchange Inputs (Spot Only — No BTC Staking) -->
       <div id="pos-group-BTC">
-        <div class="form-group">
-          <label>
-            <span>BTC 평균 매수가 (원화 ₩ 기준)</span>
-            <span style="color:var(--gold);">차트·전략 자동 반영</span>
-          </label>
-          <input type="number" id="input-avg-krw-btc" placeholder="예: 116000000 (1억 1,600만원)" step="any" oninput="onAvgKrwInput('BTC')" />
-          <div class="input-helper" id="helper-krw-btc"></div>
+        <div class="pf-exchange-block">
+          <div class="pf-ex-head">
+            <span>🔵 업비트 (Upbit 현물)</span>
+            <span class="pf-ex-sub" id="pf-btc-upbit-share">0%</span>
+          </div>
+          <div class="form-row">
+            <div class="form-group" style="margin-bottom:4px;">
+              <label><span>보유 수량 (BTC)</span></label>
+              <input type="number" id="pf-btc-upbit-qty" placeholder="예: 0.15" step="any" min="0" oninput="onPortfolioInput('BTC')" />
+            </div>
+            <div class="form-group" style="margin-bottom:4px;">
+              <label><span>평균 매수가 (₩)</span></label>
+              <input type="number" id="pf-btc-upbit-avg" placeholder="예: 116000000" step="any" min="0" oninput="onPortfolioInput('BTC')" />
+            </div>
+          </div>
+          <div class="input-helper" id="pf-btc-upbit-helper"></div>
         </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label><span>환산 달러 평단 ($ USD)</span></label>
-            <input type="number" id="input-avg-usd-btc" placeholder="자동 환산" step="any" oninput="onAvgUsdInput('BTC')" />
+
+        <div class="pf-exchange-block">
+          <div class="pf-ex-head">
+            <span>🟡 빗썸 (Bithumb 현물)</span>
+            <span class="pf-ex-sub" id="pf-btc-bithumb-share">0%</span>
           </div>
-          <div class="form-group">
-            <label><span>보유 수량 (BTC · 선택)</span></label>
-            <input type="number" id="input-qty-btc" placeholder="예: 0.25" step="any" />
+          <div class="form-row">
+            <div class="form-group" style="margin-bottom:4px;">
+              <label><span>보유 수량 (BTC)</span></label>
+              <input type="number" id="pf-btc-bithumb-qty" placeholder="예: 0.10" step="any" min="0" oninput="onPortfolioInput('BTC')" />
+            </div>
+            <div class="form-group" style="margin-bottom:4px;">
+              <label><span>평균 매수가 (₩)</span></label>
+              <input type="number" id="pf-btc-bithumb-avg" placeholder="예: 108000000" step="any" min="0" oninput="onPortfolioInput('BTC')" />
+            </div>
           </div>
+          <div class="input-helper" id="pf-btc-bithumb-helper"></div>
         </div>
       </div>
 
-      <!-- ETH Inputs -->
+      <!-- ETH Multi-Exchange Inputs (Spot + Split Upbit/Bithumb Staking) -->
       <div id="pos-group-ETH" style="display:none;">
-        <div class="form-group">
-          <label>
-            <span>ETH 평균 매수가 (원화 ₩ 기준)</span>
-            <span style="color:var(--gold);">차트·전략 자동 반영</span>
-          </label>
-          <input type="number" id="input-avg-krw-eth" placeholder="예: 3850000 (385만원)" step="any" oninput="onAvgKrwInput('ETH')" />
-          <div class="input-helper" id="helper-krw-eth"></div>
+        <div class="pf-exchange-block">
+          <div class="pf-ex-head">
+            <span>🔵 업비트 (Upbit 현물)</span>
+            <span class="pf-ex-sub" id="pf-eth-upbit-share">0%</span>
+          </div>
+          <div class="form-row">
+            <div class="form-group" style="margin-bottom:4px;">
+              <label><span>보유 수량 (ETH)</span></label>
+              <input type="number" id="pf-eth-upbit-qty" placeholder="예: 2.5" step="any" min="0" oninput="onPortfolioInput('ETH')" />
+            </div>
+            <div class="form-group" style="margin-bottom:4px;">
+              <label><span>평균 매수가 (₩)</span></label>
+              <input type="number" id="pf-eth-upbit-avg" placeholder="예: 3850000" step="any" min="0" oninput="onPortfolioInput('ETH')" />
+            </div>
+          </div>
+          <div class="input-helper" id="pf-eth-upbit-helper"></div>
         </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label><span>환산 달러 평단 ($ USD)</span></label>
-            <input type="number" id="input-avg-usd-eth" placeholder="자동 환산" step="any" oninput="onAvgUsdInput('ETH')" />
+
+        <div class="pf-exchange-block">
+          <div class="pf-ex-head">
+            <span>🟡 빗썸 (Bithumb 현물)</span>
+            <span class="pf-ex-sub" id="pf-eth-bithumb-share">0%</span>
           </div>
-          <div class="form-group">
-            <label><span>보유 수량 (ETH · 선택)</span></label>
-            <input type="number" id="input-qty-eth" placeholder="예: 4.5" step="any" />
+          <div class="form-row">
+            <div class="form-group" style="margin-bottom:4px;">
+              <label><span>보유 수량 (ETH)</span></label>
+              <input type="number" id="pf-eth-bithumb-qty" placeholder="예: 1.5" step="any" min="0" oninput="onPortfolioInput('ETH')" />
+            </div>
+            <div class="form-group" style="margin-bottom:4px;">
+              <label><span>평균 매수가 (₩)</span></label>
+              <input type="number" id="pf-eth-bithumb-avg" placeholder="예: 3600000" step="any" min="0" oninput="onPortfolioInput('ETH')" />
+            </div>
           </div>
+          <div class="input-helper" id="pf-eth-bithumb-helper"></div>
+        </div>
+
+        <div class="pf-exchange-block">
+          <div class="pf-ex-head">
+            <span>🟣 업비트 스테이킹 (ETH 예치 · 대기)</span>
+            <span class="pf-ex-sub" id="pf-eth-upbit-staking-share">0%</span>
+          </div>
+          <div class="form-row">
+            <div class="form-group" style="margin-bottom:6px;">
+              <label><span>예치 수량</span></label>
+              <input type="number" id="pf-eth-upbit-stake-qty" placeholder="예: 1.0" step="any" min="0" oninput="onPortfolioInput('ETH')" />
+            </div>
+            <div class="form-group" style="margin-bottom:6px;">
+              <label><span>대기(언스테이킹) 수량</span></label>
+              <input type="number" id="pf-eth-upbit-stake-pending" placeholder="예: 0.2" step="any" min="0" oninput="onPortfolioInput('ETH')" />
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:4px;">
+            <label><span>업비트 스테이킹 평단가 (₩)</span></label>
+            <input type="number" id="pf-eth-upbit-stake-avg" placeholder="예: 3400000" step="any" min="0" oninput="onPortfolioInput('ETH')" />
+          </div>
+          <div class="input-helper" id="pf-eth-upbit-stake-helper"></div>
+        </div>
+
+        <div class="pf-exchange-block">
+          <div class="pf-ex-head">
+            <span>🟢 빗썸 스테이킹 (ETH 예치 · 대기)</span>
+            <span class="pf-ex-sub" id="pf-eth-bithumb-staking-share">0%</span>
+          </div>
+          <div class="form-row">
+            <div class="form-group" style="margin-bottom:6px;">
+              <label><span>예치 수량</span></label>
+              <input type="number" id="pf-eth-bithumb-stake-qty" placeholder="예: 0.8" step="any" min="0" oninput="onPortfolioInput('ETH')" />
+            </div>
+            <div class="form-group" style="margin-bottom:6px;">
+              <label><span>대기(언스테이킹) 수량</span></label>
+              <input type="number" id="pf-eth-bithumb-stake-pending" placeholder="예: 0.1" step="any" min="0" oninput="onPortfolioInput('ETH')" />
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:4px;">
+            <label><span>빗썸 스테이킹 평단가 (₩)</span></label>
+            <input type="number" id="pf-eth-bithumb-stake-avg" placeholder="예: 3500000" step="any" min="0" oninput="onPortfolioInput('ETH')" />
+          </div>
+          <div class="input-helper" id="pf-eth-bithumb-stake-helper"></div>
         </div>
       </div>
 
-      <!-- Live PnL Summary (Both KRW & USD) -->
+      <!-- Live Unified Portfolio & PnL Summary -->
       <div class="converted-preview-box">
         <div class="kv-row" style="padding-top:0;">
+          <span class="kv-lbl" id="pf-summary-qty-lbl">총 보유 수량</span>
+          <span class="kv-val" id="pf-summary-qty">0 BTC</span>
+        </div>
+        <div id="pf-dist-wrap" style="display:none;">
+          <div class="pf-dist-bar">
+            <div class="pf-dist-upbit" id="pf-bar-upbit" style="width:0%;"></div>
+            <div class="pf-dist-bithumb" id="pf-bar-bithumb" style="width:0%;"></div>
+            <div class="pf-dist-upbit-stake" id="pf-bar-upbit-stake" style="width:0%;"></div>
+            <div class="pf-dist-bithumb-stake" id="pf-bar-bithumb-stake" style="width:0%;"></div>
+          </div>
+          <div class="pf-dist-legend" id="pf-dist-legend"></div>
+        </div>
+        <div class="kv-row">
+          <span class="kv-lbl">통합 매수평균가 (원화 / 달러)</span>
+          <span class="kv-val" id="pf-summary-avg">미설정</span>
+        </div>
+        <div class="kv-row">
           <span class="kv-lbl" id="my-pnl-krw-label">원화(₩) 기준 현재 손익</span>
           <span class="kv-val" id="my-pnl-krw-val">미설정</span>
         </div>
@@ -1852,12 +2073,13 @@
           <span class="kv-val" id="my-pnl-usd-val">미설정</span>
         </div>
         <div class="kv-row" id="my-eval-row" style="display:none; padding-bottom:0;">
-          <span class="kv-lbl">총 평가금액 (평가손익)</span>
+          <span class="kv-lbl">총 평가금액 (원금 · 평가손익)</span>
           <span class="kv-val" id="my-eval-val">--</span>
         </div>
+        <div class="pf-warn-banner" id="pf-incomplete-warn" style="display:none;"></div>
       </div>
 
-      <button type="button" class="btn-primary" onclick="saveMyAvgPrices()">원화·달러 평단 저장 및 차트·전략 반영</button>
+      <button type="button" class="btn-primary" onclick="saveMyAvgPrices()">포트폴리오 통합 평단 저장 및 차트·전략 반영</button>
     </div>
 
     <!-- DCA & Additional Buy Simulator Card -->
@@ -1983,6 +2205,60 @@
       <button type="button" class="btn-primary" onclick="saveAlertSettings()">알림 기준 저장 및 즉시 점검</button>
     </div>
 
+    <!-- Stage 3: JSON Backup/Restore & Optional Gemini Vision API Card -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <span>포트폴리오 JSON 백업 & AI 인식 설정</span>
+          <button type="button" class="help-btn" onclick="openHelp('backup_vision')">?</button>
+        </div>
+        <span class="badge-tag green" id="gemini-status-badge">로컬 무료</span>
+      </div>
+
+      <div class="pf-backup-grid">
+        <button type="button" class="pf-quick-btn" onclick="exportPortfolioJson()">⬇️ JSON 다운로드</button>
+        <button type="button" class="pf-quick-btn" onclick="copyPortfolioJson()">📋 백업 JSON 복사</button>
+        <button type="button" class="pf-quick-btn" onclick="triggerImportJsonFile()">⬆️ JSON 파일 복원</button>
+        <button type="button" class="pf-quick-btn" onclick="toggleJsonPasteBox()">📝 JSON 붙여넣기 복원</button>
+      </div>
+      <input type="file" id="pf-json-file" accept=".json,application/json,text/plain" style="display:none;" onchange="handleImportJsonFile(event)" />
+
+      <div id="pf-json-paste-box" style="display:none; margin-bottom:10px;">
+        <div class="form-group" style="margin-bottom:6px;">
+          <label><span>복원할 백업 JSON 붙여넣기</span></label>
+          <textarea id="input-json-restore" rows="3" placeholder='{"app":"oh-my-crypto-pro","schemaVersion":2,"portfolio":{...}}'></textarea>
+        </div>
+        <button type="button" class="btn-secondary" style="margin-top:0;" onclick="importPortfolioJsonText()">붙여넣은 JSON 데이터 복원 적용</button>
+      </div>
+
+      <div style="border-top:1px solid var(--border); padding-top:10px; margin-top:4px;">
+        <div class="form-row">
+          <div class="form-group" style="margin-bottom:6px;">
+            <label>
+              <span>Gemini API 키 (선택 · 무료 티어)</span>
+              <button type="button" class="sim-qbtn" style="padding:1px 6px;" onclick="toggleGeminiKeyVis()" id="btn-gem-eye">보기</button>
+            </label>
+            <input type="password" id="input-gemini-key" placeholder="AIza... (미입력 시 수동·텍스트 사용)" autocomplete="off" />
+          </div>
+          <div class="form-group" style="margin-bottom:6px;">
+            <label><span>인식 모델</span></label>
+            <select id="select-gemini-model" onchange="onGeminiModelChange()">
+              <option value="gemini-2.5-flash">gemini-2.5-flash (권장 · 무료)</option>
+              <option value="gemini-2.0-flash">gemini-2.0-flash (보조)</option>
+            </select>
+          </div>
+        </div>
+        <div class="pf-security-note">
+          🔒 보안 안내: API 키는 HTML 소스나 JSON 백업 파일에 포함되지 않고 현재 브라우저(localStorage)에만 저장되며, 스크린샷 인식 시 Google API로만 전송됩니다. 키 없이도 모든 퀀트·포트폴리오·텍스트 자동파싱·백업 기능은 100% 무료로 작동합니다.
+        </div>
+        <div class="form-row">
+          <button type="button" class="btn-secondary" style="margin-top:0; border-color:var(--gold); color:var(--gold);" onclick="saveGeminiKey()">API 키 로컬 저장</button>
+          <button type="button" class="btn-secondary" style="margin-top:0;" onclick="clearGeminiKey()">API 키 삭제</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Institutional & ETF Manual Calibration -->
     <div class="card">
       <div class="card-header">
@@ -2057,6 +2333,118 @@
   </div>
 </div>
 
+<!-- Clipboard Text Import Bottom Sheet (100% Free Auto-Parser) -->
+<div class="sheet-backdrop" id="pf-text-backdrop" onclick="closeTextImportModal(event)">
+  <div class="sheet-panel pf-modal-panel" onclick="event.stopPropagation()">
+    <div class="sheet-title">
+      <span>📋 거래소 텍스트 자동 인식</span>
+      <button type="button" class="alert-close" onclick="closeTextImportModal()">✕</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label><span>종목 선택</span></label>
+        <select id="txt-imp-coin">
+          <option value="auto">자동 감지</option>
+          <option value="BTC">BTC (비트코인 · 현물)</option>
+          <option value="ETH">ETH (이더리움 · 현물/스테이킹)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label><span>저장 위치</span></label>
+        <select id="txt-imp-target">
+          <option value="auto">자동 판별</option>
+          <option value="upbit">업비트 현물</option>
+          <option value="bithumb">빗썸 현물</option>
+          <option value="upbitStaking">업비트 스테이킹 (ETH)</option>
+          <option value="bithumbStaking">빗썸 스테이킹 (ETH)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label><span>업비트·빗썸 화면에서 복사한 텍스트</span></label>
+      <textarea id="txt-imp-raw" rows="4" placeholder="예: 이더리움 업비트 스테이킹 예치 1.5 ETH 대기 0.2 평균매수가 3,520,000원&#10;또는: 비트코인 빗썸 보유수량 0.12 매수평균가 114,500,000원"></textarea>
+    </div>
+    <button type="button" class="btn-primary" onclick="runClipboardImport()">텍스트 분석 → 검증창 열기</button>
+  </div>
+</div>
+
+<!-- Staging Verification Modal (Mandatory Review Before Saving) -->
+<div class="sheet-backdrop" id="pf-staging-backdrop" onclick="closeStagingModal(event)">
+  <div class="sheet-panel pf-modal-panel" onclick="event.stopPropagation()">
+    <div class="sheet-title">
+      <span id="stg-modal-title">인식 결과 검증 및 반영</span>
+      <span class="badge-tag gold" id="stg-source-badge">검증 필요</span>
+    </div>
+
+    <div class="pf-raw-extract-box" id="stg-raw-box"></div>
+    <div class="pf-warn-banner" id="stg-warn-box" style="display:none; margin-top:0; margin-bottom:9px;"></div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label><span>종목 (BTC는 스테이킹 제외)</span></label>
+        <select id="stg-coin" onchange="onStagingCoinOrTargetChange()">
+          <option value="BTC">BTC (비트코인)</option>
+          <option value="ETH">ETH (이더리움)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label><span>저장 대상 블록</span></label>
+        <select id="stg-target" onchange="onStagingCoinOrTargetChange()">
+          <option value="upbit">🔵 업비트 현물</option>
+          <option value="bithumb">🟡 빗썸 현물</option>
+          <option value="upbitStaking" data-eth-only="1">🟣 업비트 스테이킹 (ETH)</option>
+          <option value="bithumbStaking" data-eth-only="1">🟢 빗썸 스테이킹 (ETH)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label><span id="stg-qty-lbl">보유 수량</span></label>
+        <input type="number" id="stg-qty" step="any" min="0" oninput="onStagingValueEdit()" />
+      </div>
+      <div class="form-group" id="stg-pending-wrap" style="display:none;">
+        <label><span>대기(언스테이킹) 수량</span></label>
+        <input type="number" id="stg-pending" step="any" min="0" oninput="onStagingValueEdit()" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>
+        <span>실제 저장할 원화 평균 매수가 (₩)</span>
+        <span class="badge-tag" id="stg-avg-type-badge">직접 입력</span>
+      </label>
+      <input type="number" id="stg-avg" step="any" min="0" placeholder="평단가(원) 확인 또는 직접 입력" oninput="onStagingValueEdit()" />
+      <div class="input-helper" id="stg-avg-helper"></div>
+    </div>
+
+    <div id="stg-rev-box" class="pf-security-note" style="display:none;">
+      <div style="font-weight:700; color:var(--text); margin-bottom:4px;">ETH 스테이킹 평단 역산 보조 (총평가액 - 평가손익 ÷ 합계수량)</div>
+      <div class="form-row">
+        <div class="form-group" style="margin-bottom:4px;">
+          <label><span>총 평가액 (₩)</span></label>
+          <input type="number" id="stg-rev-eval" step="any" min="0" />
+        </div>
+        <div class="form-group" style="margin-bottom:4px;">
+          <label><span>평가 손익 (₩ · +/-)</span></label>
+          <input type="number" id="stg-rev-pnl" step="any" />
+        </div>
+      </div>
+      <label class="checkbox-row" style="margin-bottom:6px; font-size:11px;">
+        <input type="checkbox" id="stg-rev-confirm" />
+        <span>이더리움(ETH) 단일 종목 기준 평가액·손익임을 확인했습니다 (타 코인 미혼입)</span>
+      </label>
+      <button type="button" class="btn-secondary" style="margin-top:0;" onclick="runStagingReverseCalc()">역산 추정치 계산 적용</button>
+    </div>
+
+    <button type="button" class="btn-primary" onclick="applyStagingResult(true)">검증 완료 · 포트폴리오 저장 및 차트 반영</button>
+    <div class="form-row" style="margin-top:7px;">
+      <button type="button" class="btn-secondary" style="margin-top:0;" onclick="applyStagingResult(false)">입력란에만 채우기</button>
+      <button type="button" class="btn-secondary" style="margin-top:0;" onclick="closeStagingModal()">취소</button>
+    </div>
+  </div>
+</div>
+
 <!-- Toast Notification -->
 <div class="toast" id="toast-msg">저장되었습니다</div>
 
@@ -2066,13 +2454,33 @@
   // =========================================================
   const LS_KEYS = {
     THEME: 'cp_theme',
+    PORTFOLIO: 'cp_portfolio_v6',
     POS: 'cp_positions_v5',
     POS_V4: 'cp_positions_v4',
     ALERTS: 'cp_alerts_v5',
     INST_MANUAL: 'cp_inst_manual_v4',
     TR_CACHE: 'cp_tr_cache_v4',
-    NEWS_ARCHIVE: 'cp_news_archive_v4'
+    NEWS_ARCHIVE: 'cp_news_archive_v4',
+    GEMINI_KEY: 'cp_gemini_api_key',
+    GEMINI_MODEL: 'cp_gemini_model'
   };
+
+  function createEmptyPortfolioBucket(sym = 'BTC') {
+    if (sym === 'ETH') {
+      return {
+        upbit: { qty: 0, avgKrw: 0 },
+        bithumb: { qty: 0, avgKrw: 0 },
+        upbitStaking: { stakedQty: 0, pendingQty: 0, avgKrw: 0, isEstimated: false },
+        bithumbStaking: { stakedQty: 0, pendingQty: 0, avgKrw: 0, isEstimated: false },
+        updatedAt: null
+      };
+    }
+    return {
+      upbit: { qty: 0, avgKrw: 0 },
+      bithumb: { qty: 0, avgKrw: 0 },
+      updatedAt: null
+    };
+  }
 
   const DEFAULT_INST = {
     mstrBtc: 850364,
@@ -2118,16 +2526,25 @@
     fngBtc: { val: 50, cls: 'Neutral', hist: [] },
     fngEth: { val: 50, cls: 'Neutral', hist: [] },
     deriv: {
-      BTC: { funding: 0, oi: 0 },
-      ETH: { funding: 0, oi: 0 }
+      BTC: { funding: 0, oi: 0, oiChg24h: null, oiChg4h: null },
+      ETH: { funding: 0, oi: 0, oiChg24h: null, oiChg4h: null }
     },
     halving: { height: 0, rem: 0, pct: 0, dday: 0, estDate: '--' },
     mempoolFee: 0,
     inst: { ...DEFAULT_INST },
     newsItems: [],
+    portfolio: {
+      version: 2,
+      BTC: createEmptyPortfolioBucket('BTC'),
+      ETH: createEmptyPortfolioBucket('ETH')
+    },
+    portfolioDraft: {
+      BTC: null,
+      ETH: null
+    },
     myPos: {
-      BTC: { avgKrw: 0, avgUsd: 0, qty: 0, mode: 'KRW' },
-      ETH: { avgKrw: 0, avgUsd: 0, qty: 0, mode: 'KRW' }
+      BTC: { avgKrw: 0, avgUsd: 0, qty: 0, mode: 'KRW', isComplete: false, status: 'empty', knownQty: 0, unknownQty: 0, knownCostBasis: 0 },
+      ETH: { avgKrw: 0, avgUsd: 0, qty: 0, mode: 'KRW', isComplete: false, status: 'empty', knownQty: 0, unknownQty: 0, knownCostBasis: 0 }
     },
     alerts: { BTC: 0, BTC_KRW: 0, ETH: 0, ETH_KRW: 0, rsiEnabled: true },
     dismissedAlerts: {},
@@ -2147,7 +2564,9 @@
     simState: {
       addKrw: 0,
       priceKrw: 0
-    }
+    },
+    stagingData: null,
+    visionBusy: false
   };
 
   // =========================================================
@@ -2228,6 +2647,21 @@
       title: '매수 목표가 & RSI 자동 알림',
       desc: '원화(₩) 또는 달러($) 목표 매수가를 입력해 두면 실시간 시세가 해당 가격 이하로 내려올 때 상단 배너로 알려줍니다.',
       tip: '실전 해석: AI 추매전략이 제안한 1차·2차 지정가 타점을 목표가로 등록해 두면 매수 타이밍을 놓치지 않을 수 있습니다.'
+    },
+    news_sent: {
+      title: '1군 매체 뉴스 센티먼트 (가중 분석)',
+      desc: 'CoinDesk, Cointelegraph, Decrypt, The Block 등 1군 매체 기사의 호재·악재 키워드 강도(+3~-3), 발행 경과 시간 감쇠, 다매체 합의도를 순수 JS로 점수화해 단기(10점)·중기(4점) 전략에 반영합니다.',
+      tip: '실전 해석: 기술적 과매도 구간에서도 해킹·대규모 ETF 순유출 등 펀더멘털 악재 뉴스가 동반될 때는 무리한 추매를 걸러내는 리스크 필터로 작동합니다.'
+    },
+    portfolio_engine: {
+      title: '멀티 거래소 통합 포트폴리오 (BTC 현물 · ETH 현물+스테이킹)',
+      desc: 'BTC는 업비트·빗썸 현물, ETH는 업비트·빗썸 현물과 거래소별 스테이킹(예치 완료 + 언스테이킹 대기 수량)을 가중 평균해 전체 통합 평단가를 산출합니다.',
+      tip: '실전 해석: 특정 거래소의 수량만 넣고 평단을 비워둔 경우 미입력 수량(unknownQty)을 제외한 확인분 기준으로만 표시해 통합 평단 왜곡을 방지합니다.'
+    },
+    backup_vision: {
+      title: 'JSON 백업·복원 & 텍스트·스크린샷 자동 인식',
+      desc: 'iOS Safari와 홈 화면 웹앱 간의 저장소 분리를 해결하기 위해 순수 포트폴리오 데이터만 JSON으로 백업·복원합니다(API 키는 절대 포함되지 않음). 거래소 복사 텍스트 파싱은 100% 무료로 즉시 동작하며, 선택적으로 본인 무료 Gemini API 키를 브라우저에 저장해 거래소 캡처 OCR도 사용할 수 있습니다.',
+      tip: '실전 안전장치: 텍스트나 스크린샷 인식 결과는 즉시 덮어쓰지 않고 검증 모달을 거쳐 확인·수정 후 반영됩니다.'
     }
   };
 
@@ -2274,6 +2708,13 @@
     if (eok > 0) return `약 ${eok}억원`;
     if (man > 0) return `약 ${man.toLocaleString()}만원`;
     return `${Math.round(krw).toLocaleString()}원`;
+  }
+
+  function fmtCoinQty(qty, sym = 'BTC') {
+    const v = Number(qty);
+    if (!isFinite(v) || v <= 0) return '0';
+    const dec = sym === 'ETH' ? 4 : 6;
+    return parseFloat(v.toFixed(dec)).toLocaleString('en-US', { maximumFractionDigits: dec });
   }
 
   function fmtCompactUsd(num) {
@@ -2639,13 +3080,31 @@
     }
   }
 
+  function calcOiDeltas(histArr) {
+    if (!Array.isArray(histArr) || histArr.length < 2) return { chg24h: null, chg4h: null };
+    const getVal = item => {
+      const v = item ? parseFloat(item.sumOpenInterest) : NaN;
+      return isFinite(v) && v > 0 ? v : null;
+    };
+    const cur = getVal(histArr[histArr.length - 1]);
+    const prev4h = getVal(histArr[histArr.length - 2]);
+    const prev24h = getVal(histArr[Math.max(0, histArr.length - 7)]);
+    if (cur === null) return { chg24h: null, chg4h: null };
+    return {
+      chg4h: prev4h !== null ? ((cur - prev4h) / prev4h) * 100 : null,
+      chg24h: prev24h !== null ? ((cur - prev24h) / prev24h) * 100 : null
+    };
+  }
+
   async function fetchDerivativesAndOnchain() {
     try {
-      const [pBtc, pEth, oiBtc, oiEth, tipRes, feeRes] = await Promise.allSettled([
+      const [pBtc, pEth, oiBtc, oiEth, oiHistBtc, oiHistEth, tipRes, feeRes] = await Promise.allSettled([
         fetch('https://fapi.binance.com/fapi/v1/premiumIndex?symbol=BTCUSDT').then(r => r.json()),
         fetch('https://fapi.binance.com/fapi/v1/premiumIndex?symbol=ETHUSDT').then(r => r.json()),
         fetch('https://fapi.binance.com/fapi/v1/openInterest?symbol=BTCUSDT').then(r => r.json()),
         fetch('https://fapi.binance.com/fapi/v1/openInterest?symbol=ETHUSDT').then(r => r.json()),
+        fetch('https://fapi.binance.com/futures/data/openInterestHist?symbol=BTCUSDT&period=4h&limit=8').then(r => r.json()),
+        fetch('https://fapi.binance.com/futures/data/openInterestHist?symbol=ETHUSDT&period=4h&limit=8').then(r => r.json()),
         fetch('https://mempool.space/api/blocks/tip/height').then(r => r.text()),
         fetch('https://mempool.space/api/v1/fees/recommended').then(r => r.json())
       ]);
@@ -2654,6 +3113,16 @@
       if (pEth.status === 'fulfilled') state.deriv.ETH.funding = parseFloat(pEth.value.lastFundingRate || 0) * 100;
       if (oiBtc.status === 'fulfilled') state.deriv.BTC.oi = parseFloat(oiBtc.value.openInterest || 0) * (state.prices.BTC.usd || 80000);
       if (oiEth.status === 'fulfilled') state.deriv.ETH.oi = parseFloat(oiEth.value.openInterest || 0) * (state.prices.ETH.usd || 2500);
+      if (oiHistBtc.status === 'fulfilled') {
+        const d = calcOiDeltas(oiHistBtc.value);
+        if (d.chg24h !== null) state.deriv.BTC.oiChg24h = d.chg24h;
+        if (d.chg4h !== null) state.deriv.BTC.oiChg4h = d.chg4h;
+      }
+      if (oiHistEth.status === 'fulfilled') {
+        const d = calcOiDeltas(oiHistEth.value);
+        if (d.chg24h !== null) state.deriv.ETH.oiChg24h = d.chg24h;
+        if (d.chg4h !== null) state.deriv.ETH.oiChg4h = d.chg4h;
+      }
 
       if (tipRes.status === 'fulfilled') {
         const height = parseInt(tipRes.value, 10);
@@ -3152,6 +3621,7 @@
       const diffPct = ((lastPrice - myAvgUsd) / myAvgUsd) * 100;
       const pctStr = `${diffPct >= 0 ? '+' : ''}${diffPct.toFixed(1)}%`;
       const avgStr = fmtUsd(myAvgUsd, sym === 'ETH' ? 1 : 0);
+      const partialTag = (state.myPos[sym] && state.myPos[sym].status === 'partial') ? '(확인분)' : '';
 
       if (!avgOutTop && !avgOutBot) {
         // Case 1: Inside current visible price range -> Exact Y position solid green line
@@ -3160,7 +3630,7 @@
         ctx.lineWidth = 1.25;
         ctx.beginPath(); ctx.moveTo(0, yAvg); ctx.lineTo(plotW, yAvg); ctx.stroke();
 
-        const lblTxt = `평단 ${avgStr} (${pctStr})`;
+        const lblTxt = `평단${partialTag} ${avgStr} (${pctStr})`;
         ctx.font = 'bold 8.5px sans-serif';
         const boxW = Math.max(68, ctx.measureText(lblTxt).width + 10);
         ctx.fillStyle = cUp;
@@ -3177,7 +3647,7 @@
 
         drawWaveBreakLine(ctx, 2, plotW, yPin, pinColor, cBg);
 
-        const lblTxt = `${arrow} 내 평단 ${avgStr} (${pctStr})`;
+        const lblTxt = `${arrow} 내 평단${partialTag} ${avgStr} (${pctStr})`;
         ctx.font = 'bold 8.5px sans-serif';
         const boxW = Math.max(88, ctx.measureText(lblTxt).width + 10);
         ctx.fillStyle = pinColor;
@@ -3330,15 +3800,95 @@
   }
 
   // =========================================================
-  // v5.0 Multi-Horizon AI DCA Strategy Engine (Short / Mid / Long)
+  // v6.1 Pure-JS News Sentiment Scoring Engine (Zero Cost)
+  // =========================================================
+  const NEWS_SENTIMENT_RULES = [
+    { re: /\b(spot etf approved|etf approval|record inflow|net inflow|institutional buy|strategic reserve|rate cut|fed cuts|dovish|all-time high|ath breakout|blackrock buys|strategy buys|treasury reserve)\b/, w: 3 },
+    { re: /\b(inflows?|approved|approval|adopt(?:ed|ion|s)?|acquir(?:e|ed|es|ing)|accumulat(?:e|ed|es|ing|ion)|bullish|surge[sd]?|rall(?:y|ies|ied)|breakout|institutional|treasury|upgrade[sd]?|rebound(?:s|ed)?|recovery|support holds)\b/, w: 2 },
+    { re: /\b(buy(?:s|ing)?|partnership|integrat(?:e|es|ed|ion)|launch(?:es|ed)?|staking|optimis(?:m|tic)|confidence|relief)\b/, w: 1 },
+    { re: /\b(hack(?:ed|s)?|exploit(?:ed|s)?|bankrupt(?:cy)?|insolven(?:t|cy)|sec sues|net outflow|record outflow|etf outflow|no rate cut|mass liquidat(?:ion|ed)|crash(?:es|ed)?|plunge[sd]?|ban(?:s|ned)?|emergency|tariff war|rate hike|hawkish)\b/, w: -3 },
+    { re: /\b(outflows?|lawsuit|sued|liquidat(?:ion|ed|ions)|bearish|sell-?off|dump(?:s|ed|ing)?|delay(?:s|ed)?|reject(?:ed|ion)?|warning|crackdown|sanctions?|inflation surge|cpi hot|recession|default)\b/, w: -2 },
+    { re: /\b(drop(?:s|ped)?|fall(?:s|ing)?|decline[sd]?|dip(?:s|ped)?|slump|fear|caution|uncertainty|selling pressure|tariff)\b/, w: -1 }
+  ];
+  const NEWS_MACRO_RE = /\b(fed|fomc|cpi|inflation|rate|treasury yield|dollar|macro|powell|tariff)\b/;
+
+  function calcNewsRawScore(text) {
+    let raw = 0;
+    for (let i = 0; i < NEWS_SENTIMENT_RULES.length; i++) {
+      if (NEWS_SENTIMENT_RULES[i].re.test(text)) raw += NEWS_SENTIMENT_RULES[i].w;
+    }
+    return Math.max(-4, Math.min(4, raw));
+  }
+
+  function computeNewsSentimentScore(sym) {
+    const items = Array.isArray(state.newsItems) ? state.newsItems : [];
+    const now = Date.now();
+    let shortWeightedSum = 0, midWeightedSum = 0;
+    let shortCnt = 0, midCnt = 0;
+    let bull24h = 0, bear24h = 0, macro24h = 0;
+    let midBullCnt = 0, midBearCnt = 0;
+
+    items.forEach(it => {
+      if (!it || !(sym === 'BTC' ? it.isBtc : it.isEth)) return;
+      const pubMs = typeof it.pubMs === 'number' && isFinite(it.pubMs) ? it.pubMs : 0;
+      if (pubMs <= 0) return;
+      const ageH = Math.max(0.1, (now - pubMs) / 3600000);
+      if (ageH > 168) return;
+
+      const text = `${it.titleEn || ''} ${it.descEn || ''}`.toLowerCase();
+      const raw = calcNewsRawScore(text);
+      const srcMult = (it.source === 'The Block' || it.source === 'CoinDesk') ? 1.15 : 1.0;
+
+      const midW = ageH <= 8 ? 1.0 : ageH <= 24 ? 0.80 : ageH <= 72 ? 0.55 : 0.30;
+      midWeightedSum += raw * midW * srcMult;
+      midCnt++;
+      if (raw >= 1) midBullCnt++;
+      else if (raw <= -1) midBearCnt++;
+
+      if (ageH <= 24) {
+        const shortW = ageH <= 1 ? 1.0 : ageH <= 4 ? 0.85 : ageH <= 8 ? 0.65 : ageH <= 16 ? 0.45 : 0.30;
+        shortWeightedSum += raw * shortW * srcMult;
+        shortCnt++;
+        if (raw >= 1) bull24h++;
+        else if (raw <= -1) bear24h++;
+        if (NEWS_MACRO_RE.test(text)) macro24h++;
+      }
+    });
+
+    // Multi-outlet consensus boost when directional tilt is clear
+    if (bull24h >= 3 && bull24h > bear24h * 1.5 && shortWeightedSum > 0) shortWeightedSum *= 1.25;
+    else if (bear24h >= 3 && bear24h > bull24h * 1.5 && shortWeightedSum < 0) shortWeightedSum *= 1.25;
+
+    if (midBullCnt >= 4 && midBullCnt > midBearCnt * 1.5 && midWeightedSum > 0) midWeightedSum *= 1.2;
+    else if (midBearCnt >= 4 && midBearCnt > midBullCnt * 1.5 && midWeightedSum < 0) midWeightedSum *= 1.2;
+
+    const shortNorm = shortWeightedSum / (Math.abs(shortWeightedSum) + 6);
+    const midNorm = midWeightedSum / (Math.abs(midWeightedSum) + 10);
+    const shortFactor = Math.max(0, Math.min(10, Math.round(5 + shortNorm * 5)));
+    const midFactor = Math.max(0, Math.min(4, Math.round(2 + midNorm * 2)));
+
+    const shortTone = shortFactor >= 7 ? '호재 우위' : shortFactor <= 3 ? '리스크 경계' : '중립 균형';
+    const shortDesc = shortCnt === 0
+      ? '최근 24h 관련 뉴스 없음 (중립 5점)'
+      : `최근 24h ${shortCnt}건 (호재 ${bull24h}·리스크 ${bear24h}·거시 ${macro24h}) · ${shortTone}`;
+
+    const midTone = midFactor >= 3 ? '뉴스 긍정 흐름' : midFactor <= 1 ? '뉴스 리스크 경계' : '뉴스 중립';
+    const midDesc = midCnt === 0 ? '' : ` · 7d 뉴스 ${midCnt}건(${midTone})`;
+
+    return { shortFactor, midFactor, shortNorm, midNorm, shortCnt, midCnt, bull24h, bear24h, macro24h, shortDesc, midDesc };
+  }
+
+  // =========================================================
+  // v6.1 Multi-Horizon AI DCA Strategy Engine (Short / Mid / Long)
   // =========================================================
   function computeMultiHorizonStrategy(sym) {
     const p = state.prices[sym];
     const hzData = state.horizonsData[sym];
     const dec = sym === 'ETH' ? 2 : 0;
     const krwRate = (p.usd > 0 && p.krw > 0) ? (p.krw / p.usd) : state.usdtKrw;
+    const news = computeNewsSentimentScore(sym);
 
-    // 1. SHORT-TERM ENGINE (1D ~ 1W: Swing & Short Squeeze)
+    // 1. SHORT-TERM ENGINE (1D ~ 1W: Swing & Short Squeeze) -> Max sum: 30 + 22 + 23 + 15 + 10 = 100
     const c1h = hzData.k1h.map(b => b.c);
     const c4h = hzData.k4h.map(b => b.c);
     const rsi1hArr = calcWilderRSI(c1h, 14);
@@ -3349,19 +3899,26 @@
     const r4hPrev = rsi4hArr[rsi4hArr.length - 2] || r4h;
 
     const blendShortRsi = r1h * 0.45 + r4h * 0.55;
-    let s1_rsi = Math.round(Math.max(3, Math.min(30, ((72 - blendShortRsi) / 44) * 30)));
+    let s1_rsi = Math.round(Math.max(2, Math.min(24, ((72 - blendShortRsi) / 44) * 24)));
     if ((r1h <= 35 && r1h > r1hPrev) || (r4h <= 36 && r4h > r4hPrev)) {
-      s1_rsi = Math.min(35, s1_rsi + 5);
+      s1_rsi = Math.min(30, s1_rsi + 4);
     }
 
-    // 4H MACD Momentum & Histogram Turn
+    // 4H MACD Momentum & Histogram Turn + 4H RSI Signal(9) Golden Cross
     const macd4h = calcMACD(c4h, 12, 26, 9);
     const hist4h = macd4h.hist;
     const lastHist = hist4h[hist4h.length - 1] || 0;
     const prevHist = hist4h[hist4h.length - 2] || 0;
     const isMacdTurn = (prevHist <= 0 && lastHist > 0) || (lastHist > prevHist && lastHist > 0);
     if (isMacdTurn) {
-      s1_rsi = Math.min(35, s1_rsi + 3);
+      s1_rsi = Math.min(30, s1_rsi + 2);
+    }
+    const sig4hArr = calcRSISignal(rsi4hArr, 9);
+    const s4hCur = sig4hArr[sig4hArr.length - 1];
+    const s4hPrev = sig4hArr[sig4hArr.length - 2];
+    const isRsiSigCross = typeof s4hCur === 'number' && typeof s4hPrev === 'number' && isFinite(s4hCur) && isFinite(s4hPrev) && r4hPrev <= s4hPrev && r4h > s4hCur && r4h <= 55;
+    if (isRsiSigCross) {
+      s1_rsi = Math.min(30, s1_rsi + 3);
     }
 
     const bb4h = calcBB(c4h, 20, 2);
@@ -3369,31 +3926,70 @@
     const bb4M = bb4h.mid[bb4h.mid.length - 1];
     const ema20_4h = calcEMA(c4h, 20);
     const resist4h = ema20_4h[ema20_4h.length - 1] || bb4M || (p.usd * 1.022);
-    let s2_bb = 12;
+    let s2_bb = 10;
     if (bb4L && p.usd > 0) {
       const distPct = ((p.usd - bb4L) / bb4L) * 100;
-      if (distPct <= 0.3) s2_bb = 24;
-      else if (distPct <= 1.2) s2_bb = 20;
-      else if (distPct <= 2.5) s2_bb = 15;
-      else if (distPct >= 6.0) s2_bb = 6;
+      if (distPct <= 0.3) s2_bb = 19;
+      else if (distPct <= 1.2) s2_bb = 16;
+      else if (distPct <= 2.5) s2_bb = 12;
+      else if (distPct >= 6.0) s2_bb = 5;
     }
 
-    // 4H Volume Surge Detection
+    // 4H Volume Surge Detection & 24h Intraday High/Low Range Position
     const v4h = hzData.k4h.map(b => b.v);
     const lastV4h = v4h[v4h.length - 1] || 0;
     const avgV4h = v4h.slice(-20).reduce((a, b) => a + b, 0) / Math.max(1, Math.min(20, v4h.length));
     const isVolSurge = avgV4h > 0 && (lastV4h / avgV4h >= 1.6);
     if (isVolSurge && p.usd >= (bb4L || 0)) {
-      s2_bb = Math.min(25, s2_bb + 3);
+      s2_bb = Math.min(22, s2_bb + 2);
+    }
+    let rangePos = null;
+    if (p.high > 0 && p.low > 0 && p.high > p.low && p.usd > 0) {
+      const rangeSpread = (p.high - p.low) / p.low;
+      rangePos = Math.max(0, Math.min(1, (p.usd - p.low) / (p.high - p.low)));
+      if (rangeSpread >= 0.015) {
+        if (rangePos <= 0.18) s2_bb = Math.min(22, s2_bb + 3);
+        else if (rangePos >= 0.85) s2_bb = Math.max(2, s2_bb - 2);
+      }
     }
 
+    // Derivatives: 8h Funding Rate + Futures Open Interest (OI / Spot Vol & 4h/24h OI Delta)
     const fr = state.deriv[sym].funding || 0;
+    const oi = (state.deriv[sym] && isFinite(state.deriv[sym].oi)) ? state.deriv[sym].oi : 0;
+    const oiChg24h = (state.deriv[sym] && typeof state.deriv[sym].oiChg24h === 'number' && isFinite(state.deriv[sym].oiChg24h)) ? state.deriv[sym].oiChg24h : null;
+    const oiChg4h = (state.deriv[sym] && typeof state.deriv[sym].oiChg4h === 'number' && isFinite(state.deriv[sym].oiChg4h)) ? state.deriv[sym].oiChg4h : null;
+    const oiDeltaStr = oiChg24h !== null ? ` (${oiChg24h >= 0 ? '+' : ''}${oiChg24h.toFixed(1)}%)` : '';
+    const spotVol = (p && isFinite(p.vol)) ? p.vol : 0;
+    const oiVolRatio = (oi > 0 && spotVol > 0) ? (oi / spotVol) : 0;
     let s3_fr = 13;
-    if (fr <= -0.015) s3_fr = 25;
-    else if (fr < 0) s3_fr = 21;
-    else if (fr <= 0.015) s3_fr = 14;
+    if (fr <= -0.015) s3_fr = 20;
+    else if (fr < 0) s3_fr = 17;
+    else if (fr <= 0.015) s3_fr = 13;
     else if (fr >= 0.04) s3_fr = 4;
-    else s3_fr = 9;
+    else s3_fr = 8;
+
+    let oiShortNote = oi > 0
+      ? ` · OI ${fmtCompactUsd(oi)}${oiDeltaStr}`
+      : (oiChg24h !== null ? ` · OI 24h ${oiChg24h >= 0 ? '+' : ''}${oiChg24h.toFixed(1)}%` : '');
+    if (oi > 0 || oiChg24h !== null) {
+      if ((oiChg24h !== null && oiChg24h <= -4.0 && p.chg < -1.5) || (oiChg4h !== null && oiChg4h <= -2.5 && p.chg < -1.0)) {
+        s3_fr += (fr <= 0 ? 4 : 3);
+        oiShortNote += ' [레버리지 청산]';
+      } else if (fr <= -0.01 && (p.chg < -2 || (oiChg24h !== null && oiChg24h >= 3.0))) {
+        s3_fr += 3;
+        oiShortNote += ' [투매 숏과밀]';
+      } else if (oiChg24h !== null && oiChg24h >= 5.0 && fr >= 0.015 && p.chg > 2) {
+        s3_fr -= (fr >= 0.025 && oiVolRatio >= 2.0 ? 4 : 3);
+        oiShortNote += ' [OI 급증 과열]';
+      } else if (fr >= 0.025 && p.chg > 3 && (oiVolRatio === 0 || oiVolRatio >= 2.0)) {
+        s3_fr -= 3;
+        oiShortNote += ' [레버리지 과열]';
+      } else if (oiVolRatio >= 4.5 && fr > 0.015) {
+        s3_fr -= 2;
+        oiShortNote += ' [고레버리지 경계]';
+      }
+      s3_fr = Math.max(2, Math.min(23, s3_fr));
+    }
 
     const kimp = p.kimp || 0;
     let s4_kimp = 9;
@@ -3402,12 +3998,19 @@
     else if (kimp <= 3.0) s4_kimp = 8;
     else s4_kimp = 3;
 
-    const shortScore = Math.min(100, Math.max(0, s1_rsi + s2_bb + s3_fr + s4_kimp));
+    const s5_news = news.shortFactor;
+
+    const shortScore = Math.min(100, Math.max(0, s1_rsi + s2_bb + s3_fr + s4_kimp + s5_news));
     const shortTag = shortScore >= 75 ? '반등유효' : shortScore >= 55 ? '단기눌림' : shortScore >= 40 ? '방향탐색' : '과열경계';
     const shortTagCls = shortScore >= 75 ? 'green' : shortScore >= 55 ? 'blue' : shortScore >= 40 ? 'gold' : 'red';
 
     const sD1 = shortScore >= 75 ? 0.008 : 0.013;
     const sD2 = shortScore >= 75 ? 0.018 : 0.026;
+    const shortNewsNote = (news.shortCnt > 0 && s5_news <= 2)
+      ? ' ⚠️ 최근 24h 악재 뉴스 비중이 높아 낙폭 과대 추매는 신중히 접근하세요.'
+      : (news.shortCnt > 0 && s5_news >= 8)
+        ? ' 📰 최근 24h 1군 매체 뉴스 심리가 반등에 우호적입니다.'
+        : '';
     const shortTargets = {
       t1Usd: p.usd * (1 - sD1),
       t1Krw: p.usd * (1 - sD1) * krwRate,
@@ -3417,14 +4020,14 @@
       t2Pct: (sD2 * 100).toFixed(1),
       resUsd: resist4h,
       resKrw: resist4h * krwRate,
-      advice: shortScore >= 75
+      advice: (shortScore >= 75
         ? `1H RSI(${Math.round(r1h)})·4H RSI(${Math.round(r4h)}) 과매도 및 펀딩비(${fr.toFixed(4)}%) 구조가 단기 기술적 반등에 우호적입니다. ${isMacdTurn ? '4H MACD 히스토그램 반등 턴이 감지되었습니다. ' : ''}1차 눌림목 지정가로 짧게 대응하고 4H 20EMA 부근에서 일부 익절을 검토하세요.`
         : shortScore >= 52
           ? `단기 파동이 중립 구간에 있어 추격 매수보다 1·2차 지지선 지정가 대기 전략이 유리합니다.`
-          : `단기 과열 또는 김프·롱 쏠림 구간입니다. 단기 스윙 신규 진입은 보류하고 눌림목을 기다리세요.`
+          : `단기 과열 또는 김프·롱 쏠림 구간입니다. 단기 스윙 신규 진입은 보류하고 눌림목을 기다리세요.`) + shortNewsNote
     };
 
-    // 2. MID-TERM ENGINE (2W ~ 2M: Swing Trend & ETF Institutional Flow)
+    // 2. MID-TERM ENGINE (2W ~ 2M: Swing Trend & ETF Institutional Flow) -> Max sum: 30 + 30 + 20 + 20 = 100
     const c1d = hzData.k1d.map(b => b.c);
     const rsi1d = state.rsi1d[sym] || 50;
     const sma20_1d = calcSMA(c1d, 20);
@@ -3457,14 +4060,76 @@
     else if (etfM <= -200) m2_etf = 5;
     else if (etfM < 0) m2_etf = 9;
 
-    const fng = sym === 'BTC' ? state.fngBtc.val : state.fngEth.val;
-    let m3_sent = Math.round(Math.max(3, Math.min(17, ((80 - fng) / 60) * 17)));
-    if (sym === 'ETH' && state.ethBtc.chg > 0) m3_sent = Math.min(20, m3_sent + 3);
-    if (sym === 'BTC' && kimp <= 2.0) m3_sent = Math.min(20, m3_sent + 2);
+    // Mid-term Sentiment: F&G Value + 7D Trend + ETH/BTC (or BTC Kimp) + News 7d Sentiment
+    const fngObj = sym === 'BTC' ? state.fngBtc : state.fngEth;
+    const fng = fngObj.val;
+    const fngHist = Array.isArray(fngObj.hist) ? fngObj.hist : [];
+    let m3_sent = Math.round(Math.max(2, Math.min(13, ((80 - fng) / 60) * 13)));
+    if (sym === 'ETH' && state.ethBtc.chg > 0) m3_sent += 2;
+    if (sym === 'BTC' && kimp <= 2.0) m3_sent += 2;
 
-    let m4_health = 12;
-    if (fr <= 0.015 && state.mempoolFee > 0 && state.mempoolFee <= 35) m4_health = 17;
-    else if (fr >= 0.04) m4_health = 6;
+    let fngTrendTxt = '';
+    if (fngHist.length >= 4) {
+      const prevSlice = fngHist.slice(-4, -1);
+      const prevAvgFng = prevSlice.reduce((s, x) => s + (x.val || 50), 0) / prevSlice.length;
+      const fngDelta = fng - prevAvgFng;
+      if (fng <= 35 && fngDelta >= 3) {
+        m3_sent += 2;
+        fngTrendTxt = ' · 공포반등(+)';
+      } else if (fng <= 40 && fngDelta <= -6) {
+        m3_sent -= 1;
+        fngTrendTxt = ' · 심리위축';
+      } else if (fng >= 70 && fngDelta >= 6) {
+        m3_sent -= 1;
+        fngTrendTxt = ' · 탐욕가속';
+      }
+    }
+    m3_sent = Math.min(20, Math.max(0, m3_sent + news.midFactor));
+
+    // Mid-term Health: Mempool + 1D Volume Trend (3D vs 20D) + OI Leverage Health
+    let m4_health = 10;
+    if (fr <= 0.015 && state.mempoolFee > 0 && state.mempoolFee <= 35) m4_health = 14;
+    else if (fr >= 0.04) m4_health = 4;
+
+    const dailyVols = hzData.k1d.map(b => b.v).filter(v => isFinite(v) && v >= 0);
+    let vol1dNote = '대기중';
+    if (dailyVols.length >= 5) {
+      const recent3 = dailyVols.slice(-3);
+      const base20 = dailyVols.slice(-20);
+      const recentAvg = recent3.reduce((a, b) => a + b, 0) / recent3.length;
+      const avg20d = base20.reduce((a, b) => a + b, 0) / base20.length;
+      const volRatio1d = avg20d > 0 ? (recentAvg / avg20d) : 1.0;
+      if (volRatio1d >= 1.4 && p.chg < 0) {
+        m4_health += 3;
+        vol1dNote = `매집거래(${volRatio1d.toFixed(1)}x)`;
+      } else if (volRatio1d >= 1.2 && isBullishAlign) {
+        m4_health += 2;
+        vol1dNote = `추세거래(${volRatio1d.toFixed(1)}x)`;
+      } else if (volRatio1d < 0.7 && p.chg > 3) {
+        m4_health -= 2;
+        vol1dNote = `거래부족(${volRatio1d.toFixed(1)}x)`;
+      } else {
+        vol1dNote = `${volRatio1d.toFixed(1)}x`;
+      }
+    }
+
+    let oiMidNote = '';
+    if (oi > 0 || oiChg24h !== null) {
+      if (oiChg24h !== null && oiChg24h <= -4.0 && fr <= 0.015) {
+        m4_health += 3;
+        oiMidNote = ' · 디레버리징';
+      } else if (fr <= 0 && oiVolRatio > 0 && oiVolRatio <= 3.5) {
+        m4_health += 3;
+      } else if ((oiChg24h !== null && oiChg24h >= 7.0 && fr >= 0.02) || (fr >= 0.025 && (oiVolRatio === 0 || oiVolRatio >= 2.5))) {
+        m4_health -= 2;
+        oiMidNote = ' · OI과열경계';
+      } else if (fr <= 0.015) {
+        m4_health += 1;
+      }
+    } else if (fr <= 0.015) {
+      m4_health += 1;
+    }
+    m4_health = Math.min(20, Math.max(0, m4_health));
 
     const midScore = Math.min(100, Math.max(0, m1_trend + m2_etf + m3_sent + m4_health));
     const midTag = midScore >= 75 ? '수급매집' : midScore >= 55 ? '눌림유효' : midScore >= 40 ? '추세관망' : '수급이탈';
@@ -3472,6 +4137,9 @@
 
     const mD1 = midScore >= 75 ? 0.020 : 0.028;
     const mD2 = midScore >= 75 ? 0.042 : 0.055;
+    const midNewsNote = (news.midCnt > 0 && news.midFactor <= 0)
+      ? ' ⚠️ 최근 1주일 뉴스 흐름이 부정적이어서 지정가 간격을 보수적으로 넓히세요.'
+      : '';
     const midTargets = {
       t1Usd: p.usd * (1 - mD1),
       t1Krw: p.usd * (1 - mD1) * krwRate,
@@ -3481,14 +4149,14 @@
       t2Pct: (mD2 * 100).toFixed(1),
       ma20Usd: m20,
       ma20Krw: m20 * krwRate,
-      advice: midScore >= 72
+      advice: (midScore >= 72
         ? `현물 ETF 수급(${etfM >= 0 ? '+' : ''}$${etfM.toFixed(1)}M)과 일봉 눌림목 구조가 중기 스윙 매집에 유리합니다. ${isGoldenCross ? '20일선-60일선 골든크로스 모멘텀이 가세했습니다. ' : ''}1·2차 지정가로 분할 매집 후 일봉 20일선(${fmtUsd(m20, dec)}) 안착 여부를 확인하세요.`
         : midScore >= 50
           ? `중기 추세는 방향성 탐색 구간입니다. 성급한 비중 확대보다 20일선(${fmtUsd(m20, dec)}) 회복 또는 2차 지지선 도달 시 분할 접근하세요.`
-          : `ETF 순유출 또는 중기 역배열 압력이 존재합니다. 중기 스윙 비중은 보수적으로 유지하세요.`
+          : `ETF 순유출 또는 중기 역배열 압력이 존재합니다. 중기 스윙 비중은 보수적으로 유지하세요.`) + midNewsNote
     };
 
-    // 3. LONG-TERM ENGINE (3M ~ Halving Cycle: Value DCA)
+    // 3. LONG-TERM ENGINE (3M ~ Halving Cycle: Value DCA) -> Max sum: 35 + 25 + 20 + 20 = 100
     const ath = state.ath[sym];
     const dd = p.usd > 0 && ath > 0 ? Math.abs(((p.usd - ath) / ath) * 100) : 0;
     const mayer = state.mayer[sym] || 1.0;
@@ -3507,14 +4175,35 @@
     else if (mayer <= 1.45) l2_mayer = 10;
     else l2_mayer = 4;
 
+    // Long-term Institutional Cost Support + Debt Coverage Health (MSTR / BMNR)
     let l3_inst = 10;
     if (p.usd > 0 && instAvg > 0) {
       const ratioToInst = p.usd / instAvg;
-      if (ratioToInst <= 0.95) l3_inst = 20;
-      else if (ratioToInst <= 1.08) l3_inst = 16;
-      else if (ratioToInst <= 1.30) l3_inst = 11;
-      else l3_inst = 6;
+      if (ratioToInst <= 0.95) l3_inst = 17;
+      else if (ratioToInst <= 1.08) l3_inst = 14;
+      else if (ratioToInst <= 1.30) l3_inst = 10;
+      else l3_inst = 5;
     }
+    let covDesc = '';
+    if (p.usd > 0) {
+      const instQty = sym === 'BTC' ? state.inst.mstrBtc : state.inst.bmnrEth;
+      const instDebt = sym === 'BTC' ? state.inst.mstrDebtB : state.inst.bmnrDebtB;
+      const instCash = sym === 'BTC' ? state.inst.mstrCashB : state.inst.bmnrCashB;
+      const instName = sym === 'BTC' ? 'MSTR' : 'BMNR';
+      const instValB = (instQty * p.usd) / 1e9;
+      const netDebtB = instDebt - instCash;
+      if (netDebtB <= 0.01) {
+        l3_inst += 2;
+        covDesc = ` · ${instName} 무차입/순현금`;
+      } else {
+        const covRatio = instValB / netDebtB;
+        if (covRatio >= 5.0) l3_inst += 3;
+        else if (covRatio >= 2.5) l3_inst += 2;
+        else if (covRatio < 1.5) l3_inst -= 3;
+        covDesc = ` · 부채커버 ${covRatio.toFixed(1)}x`;
+      }
+    }
+    l3_inst = Math.min(20, Math.max(0, l3_inst));
 
     let l4_cycle = Math.round(Math.max(3, Math.min(14, ((75 - r1w) / 45) * 14)));
     if (sym === 'BTC' && state.halving.pct < 65) l4_cycle = Math.min(20, l4_cycle + 6);
@@ -3603,10 +4292,11 @@
       short: {
         score: shortScore, tag: shortTag, tagCls: shortTagCls,
         factors: [
-          { name: '1. 1H·4H 초단기 RSI 과매도 & MACD 모멘텀', help: 'rsi', score: s1_rsi, max: 35, desc: `1H RSI ${Math.round(r1h)} · 4H RSI ${Math.round(r4h)} · MACD ${isMacdTurn ? '반등턴(+) 포착' : '하방진행'}` },
-          { name: '2. 4H 볼린저밴드 하단 지지 & 수급 거래량', help: 'ma', score: s2_bb, max: 25, desc: `4H 밴드 하단 ${fmtUsd(bb4L || 0, dec)} ${isVolSurge ? '· 거래량 급증(+)' : ''} · 저항(20EMA) ${fmtUsd(resist4h, dec)}` },
-          { name: '3. 선물 8h 펀딩비 숏 스퀴즈 압력', help: 'funding', score: s3_fr, max: 25, desc: `8h 펀딩비 ${fr >= 0 ? '+' : ''}${fr.toFixed(4)}% (${fr < 0 ? '숏 과밀·반등 유리' : '중립/롱 우위'})` },
-          { name: '4. 실시간 김프 역프/안정 수급', help: 'kimp', score: s4_kimp, max: 15, desc: `국내외 가격 괴리율 ${kimp >= 0 ? '+' : ''}${kimp.toFixed(2)}%` }
+          { name: '1. 1H·4H RSI 과매도 & MACD·Signal 모멘텀', help: 'rsi', score: s1_rsi, max: 30, desc: `1H RSI ${Math.round(r1h)} · 4H RSI ${Math.round(r4h)} · MACD ${isMacdTurn ? '반등턴(+)' : '하방진행'}${isRsiSigCross ? ' · 시그널 골든크로스' : ''}` },
+          { name: '2. 4H 볼린저밴드 · 거래량 · 24h 레인지', help: 'ma', score: s2_bb, max: 22, desc: `4H 하단 ${fmtUsd(bb4L || 0, dec)}${isVolSurge ? ' · 거래량급증(+)' : ''}${rangePos !== null ? ` · 24h위치 ${Math.round(rangePos * 100)}%` : ''} · 저항 ${fmtUsd(resist4h, dec)}` },
+          { name: '3. 파생 수급 (8h 펀딩비 & 미결제약정·OI추이)', help: 'funding', score: s3_fr, max: 23, desc: `8h 펀딩비 ${fr >= 0 ? '+' : ''}${fr.toFixed(4)}%${oiShortNote}` },
+          { name: '4. 실시간 김프 역프/안정 수급', help: 'kimp', score: s4_kimp, max: 15, desc: `국내외 가격 괴리율 ${kimp >= 0 ? '+' : ''}${kimp.toFixed(2)}%` },
+          { name: '5. 1군 매체 뉴스 센티먼트 (24h)', help: 'news_sent', score: s5_news, max: 10, desc: news.shortDesc }
         ],
         targets: shortTargets
       },
@@ -3615,8 +4305,8 @@
         factors: [
           { name: '1. 일봉 RSI(14) & 20·60일선 (골든크로스)', help: 'ma', score: m1_trend, max: 30, desc: `일봉 RSI ${Math.round(rsi1d)} · 20일선 ${fmtUsd(m20, dec)} · 60일선 ${fmtUsd(m60, dec)} (${isGoldenCross ? '골든크로스!' : isBullishAlign ? '정배열 유지' : '역배열/혼조'})` },
           { name: '2. 미국 현물 ETF 기관 순유입 수급', help: 'etf_flow', score: m2_etf, max: 30, desc: `${sym} 현물 ETF 일간 ${etfM >= 0 ? '+' : ''}$${etfM.toFixed(1)}M (${etfM >= 0 ? '순유입' : '순유출'})` },
-          { name: '3. 공포·탐욕 심리 & 상대강도', help: 'fng', score: m3_sent, max: 20, desc: `심리지수 ${fng} (${sym === 'BTC' ? state.fngBtc.cls : state.fngEth.cls})` },
-          { name: '4. 온체인 멤풀 & 파생 레버리지 건전성', help: 'deriv_oi', score: m4_health, max: 20, desc: `멤풀 수수료 ${state.mempoolFee || '--'} sat/vB · 펀딩비 ${fr.toFixed(4)}%` }
+          { name: '3. 공포·탐욕(7일추세) & 뉴스 센티먼트', help: 'fng', score: m3_sent, max: 20, desc: `심리지수 ${fng} (${sym === 'BTC' ? state.fngBtc.cls : state.fngEth.cls})${fngTrendTxt}${news.midDesc}` },
+          { name: '4. 온체인·일봉 거래량·OI 레버리지 건전성', help: 'deriv_oi', score: m4_health, max: 20, desc: `멤풀 ${state.mempoolFee || '--'} sat/vB · 일봉거래량 ${vol1dNote} · 펀딩 ${fr.toFixed(4)}%${oi > 0 ? ` · OI ${fmtCompactUsd(oi)}${oiDeltaStr}` : ''}${oiMidNote}` }
         ],
         targets: midTargets
       },
@@ -3625,7 +4315,7 @@
         factors: [
           { name: '1. 역대 최고가(ATH) 대비 할인 폭', help: 'ath_dd', score: l1_ath, max: 35, desc: `역대 고점(${fmtUsd(ath, 0)}) 대비 -${dd.toFixed(1)}% 조정 구간` },
           { name: '2. 200일 이동평균선 배수 (Mayer Multiple)', help: 'rel_metric', score: l2_mayer, max: 25, desc: `현재가 ÷ 200일선 = ${mayer.toFixed(2)}x (${mayer < 1 ? '200일선 하회 저평가' : '200일선 상회'})` },
-          { name: '3. 기관 평균 매입단가(MSTR/BMNR) 방어선', help: 'inst_risk', score: l3_inst, max: 20, desc: `${sym === 'BTC' ? 'MSTR' : 'BMNR'} 기관 평단 ${fmtUsd(instAvg, 0)} (${fmtKrw(instAvg * krwRate)})` },
+          { name: '3. 기관 평단 방어선 & 부채 커버리지', help: 'inst_risk', score: l3_inst, max: 20, desc: `${sym === 'BTC' ? 'MSTR' : 'BMNR'} 기관 평단 ${fmtUsd(instAvg, 0)} (${fmtKrw(instAvg * krwRate)})${covDesc}` },
           { name: '4. 5차 반감기 사이클 & 주봉 RSI 위치', help: 'halving', score: l4_cycle, max: 20, desc: `주봉 RSI ${Math.round(r1w)}${sym === 'BTC' ? ` · 반감기 진행률 ${state.halving.pct.toFixed(1)}%` : ''}` }
         ],
         targets: longTargets
@@ -3681,6 +4371,11 @@
     const avgBox = document.getElementById('avgdown-insight-box');
     if (pos.avgKrw > 0 && p.krw > 0) {
       const diffPct = ((p.krw - pos.avgKrw) / pos.avgKrw) * 100;
+      const qtyNote = pos.qty > 0 ? ` · 보유 ${fmtCoinQty(pos.qty, sym)} ${sym}` : '';
+      const avgKind = pos.status === 'partial' ? '확인분 평단(일부 미입력)' : pos.qty > 0 ? '통합 평단' : '내 평단';
+      const partialWarn = pos.status === 'partial'
+        ? `<div style="font-size:10.5px; color:var(--gold); margin-top:3px;">※ 평단 미입력 수량(${fmtCoinQty(pos.unknownQty, sym)} ${sym})은 제외된 확인분 기준입니다.</div>`
+        : '';
       avgBox.style.display = 'block';
       if (diffPct < -1.0) {
         const isGoodAvgDown = res.mid.score >= 58 || res.long.score >= 65;
@@ -3689,28 +4384,42 @@
         const dropPct = ((pos.avgKrw - simNewAvgKrw) / pos.avgKrw) * 100;
         avgBox.innerHTML = `
           <div class="avgdown-title">
-            <span>내 평단 연동 물타기 진단 (${sym})</span>
+            <span>${avgKind} 연동 물타기 진단 (${sym}${qtyNote})</span>
             <span style="color:var(--red);">${diffPct.toFixed(2)}% 손실권</span>
           </div>
           <div>
-            내 평단 <strong>${fmtKrw(pos.avgKrw)}</strong> (${fmtUsd(pos.avgUsd, res.dec)}) 대비 현재가 하회 중입니다.
+            ${avgKind} <strong>${fmtKrw(pos.avgKrw)}</strong> (${fmtUsd(pos.avgUsd, res.dec)}) 대비 현재가 하회 중입니다.
             ${isGoodAvgDown
               ? `중·장기 점수가 양호하므로 권장 비중(${res.deployTotal}%) 분할 추매 시 평단가 약 <strong>${dropPct.toFixed(1)}%</strong> 인하가 유효합니다.`
               : `단·중기 점수가 낮아 성급한 물타기는 자제하고 선택 세션의 2차 지지선까지 대기하세요.`}
+            ${partialWarn}
           </div>
         `;
       } else {
         avgBox.className = 'avgdown-box';
         avgBox.innerHTML = `
           <div class="avgdown-title">
-            <span>내 평단 연동 포지션 진단 (${sym})</span>
+            <span>${avgKind} 연동 포지션 진단 (${sym}${qtyNote})</span>
             <span style="color:var(--green);">+${diffPct.toFixed(2)}% 수익권</span>
           </div>
           <div>
-            내 평단 <strong>${fmtKrw(pos.avgKrw)}</strong> (${fmtUsd(pos.avgUsd, res.dec)}) 대비 수익 구간입니다. 무리한 추격 매수보다 눌림목 지정가 또는 장기 적립만 유지하세요.
+            ${avgKind} <strong>${fmtKrw(pos.avgKrw)}</strong> (${fmtUsd(pos.avgUsd, res.dec)}) 대비 수익 구간입니다. 무리한 추격 매수보다 눌림목 지정가 또는 장기 적립만 유지하세요.
+            ${partialWarn}
           </div>
         `;
       }
+    } else if (pos.qty > 0 && p.krw > 0) {
+      avgBox.style.display = 'block';
+      avgBox.className = 'avgdown-box warn';
+      avgBox.innerHTML = `
+        <div class="avgdown-title">
+          <span>포트폴리오 보유 감지 (${sym} ${fmtCoinQty(pos.qty, sym)} ${sym})</span>
+          <span style="color:var(--gold);">평단 미입력</span>
+        </div>
+        <div>
+          거래소 보유 수량은 등록되어 있으나 평균 매수가(₩)가 비어 있습니다. [내 평단] 탭에서 평단가를 입력하면 수익률·물타기 진단이 활성화됩니다.
+        </div>
+      `;
     } else {
       avgBox.style.display = 'none';
     }
@@ -3892,6 +4601,12 @@
     document.getElementById('deriv-card-title').innerText = `${sym} 파생상품 수급 & 온체인`;
     const fr = state.deriv[sym].funding;
     const oi = state.deriv[sym].oi;
+    const oi24 = state.deriv[sym].oiChg24h;
+    const hasOi24 = typeof oi24 === 'number' && isFinite(oi24);
+    const oiTileTag = hasOi24 ? `24h ${oi24 >= 0 ? '+' : ''}${oi24.toFixed(1)}%` : 'USDT';
+    const oiTileFoot = hasOi24
+      ? (oi24 <= -3 ? 'OI 감소 · 레버리지 청산 해소' : oi24 >= 5 ? 'OI 급증 · 신규 포지션 유입' : 'OI 증감 안정 범위')
+      : '실시간 파생 포지션 총액';
     const regimeBadge = document.getElementById('deriv-regime-badge');
     if (fr < 0) {
       regimeBadge.innerText = '숏 과밀 · 반등 우호';
@@ -3925,9 +4640,9 @@
         <div class="sub-tile-foot">${fr < 0 ? '숏 스퀴즈 잠재 압력' : '정상 범위'}</div>
       </div>
       <div class="sub-tile">
-        <div class="sub-tile-top"><span>선물 미결제약정 (OI)</span><span>USDT</span></div>
+        <div class="sub-tile-top"><span>선물 미결제약정 (OI)</span><span style="color:${hasOi24 ? (oi24 <= -3 ? 'var(--green)' : oi24 >= 5 ? 'var(--red)' : 'var(--text-sub)') : 'var(--text-sub)'}">${oiTileTag}</span></div>
         <div class="sub-tile-val">${fmtCompactUsd(oi)}</div>
-        <div class="sub-tile-foot">실시간 파생 포지션 총액</div>
+        <div class="sub-tile-foot">${oiTileFoot}</div>
       </div>
       <div class="sub-tile">
         <div class="sub-tile-top"><span>BTC 멤풀 수수료</span><span>온체인</span></div>
@@ -4165,6 +4880,7 @@
 
     statusEl.innerText = '1군 매체 · 중복제거 완료';
     renderNewsSection();
+    renderStrategy();
   }
 
   function renderNewsSection() {
@@ -4255,35 +4971,268 @@
   }
 
   // =========================================================
-  // My Position (KRW Input -> Auto USD Conversion) & Alerts
+  // v6.3 Portfolio Data Engine (BTC Spot + ETH Split Staking) & Stage 3 Tools
   // =========================================================
-  function onAvgKrwInput(sym) {
-    const krwVal = parseFloat(document.getElementById(`input-avg-krw-${sym.toLowerCase()}`).value) || 0;
-    const helper = document.getElementById(`helper-krw-${sym.toLowerCase()}`);
-    const usdInput = document.getElementById(`input-avg-usd-${sym.toLowerCase()}`);
-    if (krwVal > 0 && state.usdtKrw > 0) {
-      const usdVal = krwVal / state.usdtKrw;
-      const dec = sym === 'ETH' ? 2 : 1;
-      usdInput.value = usdVal.toFixed(dec);
-      helper.innerText = `${fmtKoreanUnit(krwVal)} → 환산 달러 평단 ${fmtUsd(usdVal, dec)}`;
-    } else {
-      usdInput.value = '';
-      helper.innerText = '';
-    }
+  function safePosNum(val) {
+    const n = Number(val);
+    return isFinite(n) && n > 0 ? n : 0;
   }
 
-  function onAvgUsdInput(sym) {
-    const usdVal = parseFloat(document.getElementById(`input-avg-usd-${sym.toLowerCase()}`).value) || 0;
-    const krwInput = document.getElementById(`input-avg-krw-${sym.toLowerCase()}`);
-    const helper = document.getElementById(`helper-krw-${sym.toLowerCase()}`);
-    if (usdVal > 0 && state.usdtKrw > 0) {
-      const krwVal = Math.round(usdVal * state.usdtKrw);
-      krwInput.value = krwVal;
-      helper.innerText = `원화 환산 약 ${fmtKoreanUnit(krwVal)} (${fmtKrw(krwVal)})`;
-    } else {
-      krwInput.value = '';
-      helper.innerText = '';
+  function sanitizePortfolioBucket(raw, sym = 'BTC') {
+    const base = createEmptyPortfolioBucket(sym);
+    if (!raw || typeof raw !== 'object') return base;
+
+    const clean = {
+      upbit: {
+        qty: safePosNum(raw.upbit && raw.upbit.qty),
+        avgKrw: safePosNum(raw.upbit && raw.upbit.avgKrw)
+      },
+      bithumb: {
+        qty: safePosNum(raw.bithumb && raw.bithumb.qty),
+        avgKrw: safePosNum(raw.bithumb && raw.bithumb.avgKrw)
+      },
+      updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : null
+    };
+
+    if (sym === 'ETH') {
+      // Migrate legacy v6.2 single staking bucket into upbitStaking if present
+      const legacyStake = (raw.staking && typeof raw.staking === 'object') ? raw.staking : null;
+      const uStakeSrc = (raw.upbitStaking && typeof raw.upbitStaking === 'object') ? raw.upbitStaking : legacyStake;
+      const bStakeSrc = (raw.bithumbStaking && typeof raw.bithumbStaking === 'object') ? raw.bithumbStaking : null;
+
+      clean.upbitStaking = {
+        stakedQty: safePosNum(uStakeSrc && uStakeSrc.stakedQty),
+        pendingQty: safePosNum(uStakeSrc && uStakeSrc.pendingQty),
+        avgKrw: safePosNum(uStakeSrc && uStakeSrc.avgKrw),
+        isEstimated: Boolean(uStakeSrc && uStakeSrc.isEstimated)
+      };
+      clean.bithumbStaking = {
+        stakedQty: safePosNum(bStakeSrc && bStakeSrc.stakedQty),
+        pendingQty: safePosNum(bStakeSrc && bStakeSrc.pendingQty),
+        avgKrw: safePosNum(bStakeSrc && bStakeSrc.avgKrw),
+        isEstimated: Boolean(bStakeSrc && bStakeSrc.isEstimated)
+      };
     }
+
+    return clean;
+  }
+
+  function computePortfolioSummary(sym, bucketOverride = null) {
+    const h = sanitizePortfolioBucket(bucketOverride || (state.portfolio && state.portfolio[sym]), sym);
+    const isEth = sym === 'ETH';
+
+    const upbitStakeTotal = isEth ? (h.upbitStaking.stakedQty + h.upbitStaking.pendingQty) : 0;
+    const bithumbStakeTotal = isEth ? (h.bithumbStaking.stakedQty + h.bithumbStaking.pendingQty) : 0;
+    const totalPendingQty = isEth ? (h.upbitStaking.pendingQty + h.bithumbStaking.pendingQty) : 0;
+
+    const buckets = [
+      { key: 'upbit', label: '업비트 현물', qty: h.upbit.qty, avgKrw: h.upbit.avgKrw, isEstimated: false },
+      { key: 'bithumb', label: '빗썸 현물', qty: h.bithumb.qty, avgKrw: h.bithumb.avgKrw, isEstimated: false }
+    ];
+
+    if (isEth) {
+      buckets.push(
+        { key: 'upbitStaking', label: '업비트 스테이킹', qty: upbitStakeTotal, avgKrw: h.upbitStaking.avgKrw, isEstimated: h.upbitStaking.isEstimated },
+        { key: 'bithumbStaking', label: '빗썸 스테이킹', qty: bithumbStakeTotal, avgKrw: h.bithumbStaking.avgKrw, isEstimated: h.bithumbStaking.isEstimated }
+      );
+    }
+
+    let totalQty = 0, knownQty = 0, unknownQty = 0, knownCostBasis = 0;
+    let hasEstimatedAvg = false;
+    const missingAvgLabels = [];
+
+    buckets.forEach(b => {
+      totalQty += b.qty;
+      if (b.qty > 0 && b.avgKrw > 0) {
+        knownQty += b.qty;
+        knownCostBasis += b.qty * b.avgKrw;
+        if (b.isEstimated) hasEstimatedAvg = true;
+      } else if (b.qty > 0 && b.avgKrw <= 0) {
+        unknownQty += b.qty;
+        missingAvgLabels.push(b.label);
+      }
+    });
+
+    const isComplete = totalQty > 0 && unknownQty === 0;
+    let unifiedAvgKrw = 0;
+    let status = 'empty';
+    if (isComplete) {
+      unifiedAvgKrw = knownCostBasis / totalQty;
+      status = 'complete';
+    } else if (knownQty > 0 && unknownQty > 0) {
+      unifiedAvgKrw = knownCostBasis / knownQty;
+      status = 'partial';
+    } else if (totalQty > 0 && knownQty === 0) {
+      status = 'no_cost';
+    } else {
+      const priceOnly = buckets.find(b => b.avgKrw > 0);
+      if (priceOnly) {
+        unifiedAvgKrw = priceOnly.avgKrw;
+        status = 'price_only';
+        if (priceOnly.isEstimated) hasEstimatedAvg = true;
+      }
+    }
+
+    const usdRate = state.usdtKrw > 0 ? state.usdtKrw : 1450;
+    return {
+      sym,
+      totalQty,
+      knownQty,
+      unknownQty,
+      knownCostBasis,
+      unifiedAvgKrw,
+      unifiedAvgUsd: unifiedAvgKrw > 0 ? unifiedAvgKrw / usdRate : 0,
+      isComplete,
+      status,
+      hasEstimatedAvg,
+      missingAvgLabels,
+      totalPendingQty,
+      upbit: { ...h.upbit },
+      bithumb: { ...h.bithumb },
+      upbitStaking: isEth
+        ? { ...h.upbitStaking, totalQty: upbitStakeTotal }
+        : { stakedQty: 0, pendingQty: 0, totalQty: 0, avgKrw: 0, isEstimated: false },
+      bithumbStaking: isEth
+        ? { ...h.bithumbStaking, totalQty: bithumbStakeTotal }
+        : { stakedQty: 0, pendingQty: 0, totalQty: 0, avgKrw: 0, isEstimated: false },
+      updatedAt: h.updatedAt
+    };
+  }
+
+  function syncPortfolioToMyPos(syms = ['BTC', 'ETH']) {
+    syms.forEach(sym => {
+      const s = computePortfolioSummary(sym);
+      state.myPos[sym] = {
+        avgKrw: s.unifiedAvgKrw,
+        avgUsd: s.unifiedAvgUsd,
+        qty: s.totalQty,
+        mode: 'KRW',
+        isComplete: s.isComplete,
+        status: s.status,
+        knownQty: s.knownQty,
+        unknownQty: s.unknownQty,
+        knownCostBasis: s.knownCostBasis
+      };
+    });
+  }
+
+  function readPortfolioForm(sym) {
+    const low = sym.toLowerCase();
+    const g = suffix => safePosNum(document.getElementById(`pf-${low}-${suffix}`)?.value);
+    const prev = sanitizePortfolioBucket(state.portfolio[sym], sym);
+
+    if (sym === 'ETH') {
+      const uStakeAvg = g('upbit-stake-avg');
+      const bStakeAvg = g('bithumb-stake-avg');
+      return sanitizePortfolioBucket({
+        upbit: { qty: g('upbit-qty'), avgKrw: g('upbit-avg') },
+        bithumb: { qty: g('bithumb-qty'), avgKrw: g('bithumb-avg') },
+        upbitStaking: {
+          stakedQty: g('upbit-stake-qty'),
+          pendingQty: g('upbit-stake-pending'),
+          avgKrw: uStakeAvg,
+          isEstimated: uStakeAvg > 0 && Math.round(uStakeAvg) === Math.round(prev.upbitStaking.avgKrw) ? prev.upbitStaking.isEstimated : false
+        },
+        bithumbStaking: {
+          stakedQty: g('bithumb-stake-qty'),
+          pendingQty: g('bithumb-stake-pending'),
+          avgKrw: bStakeAvg,
+          isEstimated: bStakeAvg > 0 && Math.round(bStakeAvg) === Math.round(prev.bithumbStaking.avgKrw) ? prev.bithumbStaking.isEstimated : false
+        },
+        updatedAt: prev.updatedAt
+      }, 'ETH');
+    }
+
+    return sanitizePortfolioBucket({
+      upbit: { qty: g('upbit-qty'), avgKrw: g('upbit-avg') },
+      bithumb: { qty: g('bithumb-qty'), avgKrw: g('bithumb-avg') },
+      updatedAt: prev.updatedAt
+    }, 'BTC');
+  }
+
+  function updatePortfolioBucketHelpers(sym, bucket) {
+    const low = sym.toLowerCase();
+    const s = computePortfolioSummary(sym, bucket);
+    const dec = sym === 'ETH' ? 2 : 0;
+    const fx = state.usdtKrw > 0 ? state.usdtKrw : 1450;
+    const total = s.totalQty;
+
+    const bucketDefs = [
+      {
+        shareId: `pf-${low}-upbit-share`,
+        helperId: `pf-${low}-upbit-helper`,
+        qty: s.upbit.qty,
+        avg: s.upbit.avgKrw,
+        isStake: false,
+        isEst: false
+      },
+      {
+        shareId: `pf-${low}-bithumb-share`,
+        helperId: `pf-${low}-bithumb-helper`,
+        qty: s.bithumb.qty,
+        avg: s.bithumb.avgKrw,
+        isStake: false,
+        isEst: false
+      }
+    ];
+
+    if (sym === 'ETH') {
+      bucketDefs.push(
+        {
+          shareId: 'pf-eth-upbit-staking-share',
+          helperId: 'pf-eth-upbit-stake-helper',
+          qty: s.upbitStaking.totalQty,
+          stakedQty: s.upbitStaking.stakedQty,
+          pendingQty: s.upbitStaking.pendingQty,
+          avg: s.upbitStaking.avgKrw,
+          isStake: true,
+          isEst: s.upbitStaking.isEstimated
+        },
+        {
+          shareId: 'pf-eth-bithumb-staking-share',
+          helperId: 'pf-eth-bithumb-stake-helper',
+          qty: s.bithumbStaking.totalQty,
+          stakedQty: s.bithumbStaking.stakedQty,
+          pendingQty: s.bithumbStaking.pendingQty,
+          avg: s.bithumbStaking.avgKrw,
+          isStake: true,
+          isEst: s.bithumbStaking.isEstimated
+        }
+      );
+    }
+
+    bucketDefs.forEach(b => {
+      const shareEl = document.getElementById(b.shareId);
+      if (shareEl) {
+        const pct = total > 0 ? (b.qty / total) * 100 : 0;
+        shareEl.innerText = total > 0 ? `${fmtCoinQty(b.qty, sym)} ${sym} (${pct.toFixed(1)}%)` : '0%';
+      }
+      const helperEl = document.getElementById(b.helperId);
+      if (!helperEl) return;
+
+      const parts = [];
+      if (b.isStake && b.qty > 0) {
+        parts.push(`총 ${fmtCoinQty(b.qty, sym)} (예치 ${fmtCoinQty(b.stakedQty, sym)} + 대기 ${fmtCoinQty(b.pendingQty, sym)})`);
+      }
+      if (b.avg > 0) {
+        const estTag = b.isEst ? ' [보상 포함 추정치]' : '';
+        parts.push(`${fmtKoreanUnit(b.avg)} (${fmtUsd(b.avg / fx, dec)})${estTag}`);
+      } else if (b.qty > 0) {
+        parts.push('평단 미입력 (수량만 포함)');
+      }
+      if (b.qty > 0 && b.avg > 0) {
+        parts.push(`원금 ${fmtKrw(b.qty * b.avg)}`);
+      }
+      helperEl.innerText = parts.join(' · ');
+      helperEl.style.color = (b.qty > 0 && b.avg <= 0) ? 'var(--gold)' : 'var(--green)';
+    });
+  }
+
+  function onPortfolioInput(sym) {
+    const draft = readPortfolioForm(sym);
+    state.portfolioDraft[sym] = draft;
+    updatePortfolioBucketHelpers(sym, draft);
+    if (sym === state.asset) renderPositionPnL();
   }
 
   function onTargetKrwInput(sym) {
@@ -4308,15 +5257,13 @@
 
   function recalcStoredAvgPricesWithFx() {
     if (state.usdtKrw <= 0) return;
+    syncPortfolioToMyPos(['BTC', 'ETH']);
+    const fxBadge = document.getElementById('pos-fx-badge');
+    if (fxBadge) fxBadge.innerText = `적용 환율: 1 USDT = ${fmtKrw(state.usdtKrw)}`;
     ['BTC', 'ETH'].forEach(sym => {
-      const pos = state.myPos[sym];
-      if (pos.mode === 'KRW' && pos.avgKrw > 0) {
-        pos.avgUsd = pos.avgKrw / state.usdtKrw;
-      } else if (pos.avgUsd > 0 && pos.avgKrw === 0) {
-        pos.avgKrw = Math.round(pos.avgUsd * state.usdtKrw);
-      }
+      updatePortfolioBucketHelpers(sym, state.portfolioDraft[sym] || state.portfolio[sym]);
     });
-    syncPositionInputs();
+    renderPositionPnL();
   }
 
   function syncPositionInputs() {
@@ -4326,55 +5273,99 @@
     }
     ['BTC', 'ETH'].forEach(sym => {
       const low = sym.toLowerCase();
-      const pos = state.myPos[sym];
-      const krwEl = document.getElementById(`input-avg-krw-${low}`);
-      const usdEl = document.getElementById(`input-avg-usd-${low}`);
-      const qtyEl = document.getElementById(`input-qty-${low}`);
-      const helper = document.getElementById(`helper-krw-${low}`);
-      if (!krwEl) return;
+      const b = sanitizePortfolioBucket(state.portfolio[sym], sym);
+      const setVal = (id, v) => {
+        const el = document.getElementById(id);
+        if (el) el.value = v > 0 ? v : '';
+      };
+      if (!document.getElementById(`pf-${low}-upbit-qty`)) return;
 
-      krwEl.value = pos.avgKrw > 0 ? Math.round(pos.avgKrw) : '';
-      usdEl.value = pos.avgUsd > 0 ? pos.avgUsd.toFixed(sym === 'ETH' ? 2 : 1) : '';
-      qtyEl.value = pos.qty > 0 ? pos.qty : '';
-      if (pos.avgKrw > 0) {
-        helper.innerText = `${fmtKoreanUnit(pos.avgKrw)} → 환산 달러 평단 ${fmtUsd(pos.avgUsd, sym === 'ETH' ? 2 : 1)}`;
-      } else {
-        helper.innerText = '';
+      setVal(`pf-${low}-upbit-qty`, b.upbit.qty);
+      setVal(`pf-${low}-upbit-avg`, b.upbit.avgKrw > 0 ? Math.round(b.upbit.avgKrw) : 0);
+      setVal(`pf-${low}-bithumb-qty`, b.bithumb.qty);
+      setVal(`pf-${low}-bithumb-avg`, b.bithumb.avgKrw > 0 ? Math.round(b.bithumb.avgKrw) : 0);
+
+      if (sym === 'ETH') {
+        setVal('pf-eth-upbit-stake-qty', b.upbitStaking.stakedQty);
+        setVal('pf-eth-upbit-stake-pending', b.upbitStaking.pendingQty);
+        setVal('pf-eth-upbit-stake-avg', b.upbitStaking.avgKrw > 0 ? Math.round(b.upbitStaking.avgKrw) : 0);
+        setVal('pf-eth-bithumb-stake-qty', b.bithumbStaking.stakedQty);
+        setVal('pf-eth-bithumb-stake-pending', b.bithumbStaking.pendingQty);
+        setVal('pf-eth-bithumb-stake-avg', b.bithumbStaking.avgKrw > 0 ? Math.round(b.bithumbStaking.avgKrw) : 0);
       }
+
+      updatePortfolioBucketHelpers(sym, b);
     });
   }
 
   function loadSavedSettings() {
+    let loadedV6 = false;
     try {
-      const posV5 = JSON.parse(localStorage.getItem(LS_KEYS.POS) || 'null');
-      if (posV5) {
-        state.myPos = {
-          BTC: { avgKrw: 0, avgUsd: 0, qty: 0, mode: 'KRW', ...posV5.BTC },
-          ETH: { avgKrw: 0, avgUsd: 0, qty: 0, mode: 'KRW', ...posV5.ETH }
+      const pfV6 = JSON.parse(localStorage.getItem(LS_KEYS.PORTFOLIO) || 'null');
+      if (pfV6 && (pfV6.BTC || pfV6.ETH)) {
+        state.portfolio = {
+          version: 2,
+          BTC: sanitizePortfolioBucket(pfV6.BTC, 'BTC'),
+          ETH: sanitizePortfolioBucket(pfV6.ETH, 'ETH')
         };
-      } else {
-        const posV4 = JSON.parse(localStorage.getItem(LS_KEYS.POS_V4) || 'null');
-        if (posV4) {
-          ['BTC', 'ETH'].forEach(sym => {
-            if (posV4[sym] && posV4[sym].avg > 0) {
-              state.myPos[sym] = {
-                avgUsd: posV4[sym].avg,
-                avgKrw: Math.round(posV4[sym].avg * state.usdtKrw),
-                qty: posV4[sym].qty || 0,
-                mode: 'USD'
-              };
-            }
-          });
+        loadedV6 = true;
+        if ((pfV6.version || 1) < 2) {
+          localStorage.setItem(LS_KEYS.PORTFOLIO, JSON.stringify(state.portfolio));
         }
       }
     } catch (e) {}
+
+    if (!loadedV6) {
+      try {
+        const posV5 = JSON.parse(localStorage.getItem(LS_KEYS.POS) || 'null');
+        const posV4 = !posV5 ? JSON.parse(localStorage.getItem(LS_KEYS.POS_V4) || 'null') : null;
+        let migratedAny = false;
+
+        ['BTC', 'ETH'].forEach(sym => {
+          const bucket = createEmptyPortfolioBucket(sym);
+          if (posV5 && posV5[sym]) {
+            const legacyAvgKrw = safePosNum(posV5[sym].avgKrw) || (safePosNum(posV5[sym].avgUsd) * state.usdtKrw);
+            const legacyQty = safePosNum(posV5[sym].qty);
+            if (legacyAvgKrw > 0 || legacyQty > 0) {
+              bucket.upbit.avgKrw = legacyAvgKrw > 0 ? Math.round(legacyAvgKrw) : 0;
+              bucket.upbit.qty = legacyQty;
+              migratedAny = true;
+            }
+          } else if (posV4 && posV4[sym]) {
+            const legacyUsd = safePosNum(posV4[sym].avg);
+            const legacyQty = safePosNum(posV4[sym].qty);
+            if (legacyUsd > 0 || legacyQty > 0) {
+              bucket.upbit.avgKrw = legacyUsd > 0 ? Math.round(legacyUsd * state.usdtKrw) : 0;
+              bucket.upbit.qty = legacyQty;
+              migratedAny = true;
+            }
+          }
+          state.portfolio[sym] = bucket;
+        });
+
+        if (migratedAny) {
+          localStorage.setItem(LS_KEYS.PORTFOLIO, JSON.stringify(state.portfolio));
+        }
+      } catch (e) {}
+    }
+
+    syncPortfolioToMyPos(['BTC', 'ETH']);
 
     try {
       const al = JSON.parse(localStorage.getItem(LS_KEYS.ALERTS) || 'null');
       if (al) state.alerts = { BTC: 0, BTC_KRW: 0, ETH: 0, ETH_KRW: 0, rsiEnabled: true, ...al };
     } catch (e) {}
 
+    try {
+      const newsArc = JSON.parse(localStorage.getItem(LS_KEYS.NEWS_ARCHIVE) || 'null');
+      if (Array.isArray(newsArc) && newsArc.length > 0) {
+        const nowMs = Date.now();
+        state.newsItems = newsArc.filter(it => it && typeof it.pubMs === 'number' && isFinite(it.pubMs) && (nowMs - it.pubMs) <= 7 * 86400000);
+      }
+    } catch (e) {}
+
     syncPositionInputs();
+    loadGeminiSettings();
 
     document.getElementById('input-target-btc').value = state.alerts.BTC || '';
     document.getElementById('input-target-krw-btc').value = state.alerts.BTC_KRW || (state.alerts.BTC > 0 ? Math.round(state.alerts.BTC * state.usdtKrw) : '');
@@ -4384,43 +5375,33 @@
   }
 
   function saveMyAvgPrices() {
+    const nowIso = new Date().toISOString();
     ['BTC', 'ETH'].forEach(sym => {
-      const low = sym.toLowerCase();
-      const krwVal = parseFloat(document.getElementById(`input-avg-krw-${low}`).value) || 0;
-      const usdVal = parseFloat(document.getElementById(`input-avg-usd-${low}`).value) || 0;
-      const qtyVal = parseFloat(document.getElementById(`input-qty-${low}`).value) || 0;
-
-      if (krwVal > 0) {
-        state.myPos[sym] = {
-          avgKrw: krwVal,
-          avgUsd: state.usdtKrw > 0 ? krwVal / state.usdtKrw : usdVal,
-          qty: qtyVal,
-          mode: 'KRW'
-        };
-      } else if (usdVal > 0) {
-        state.myPos[sym] = {
-          avgKrw: Math.round(usdVal * state.usdtKrw),
-          avgUsd: usdVal,
-          qty: qtyVal,
-          mode: 'USD'
-        };
-      } else {
-        state.myPos[sym] = { avgKrw: 0, avgUsd: 0, qty: 0, mode: 'KRW' };
-      }
+      const bucket = readPortfolioForm(sym);
+      bucket.updatedAt = nowIso;
+      state.portfolio[sym] = bucket;
+      state.portfolioDraft[sym] = null;
     });
+    state.portfolio.version = 2;
 
-    localStorage.setItem(LS_KEYS.POS, JSON.stringify(state.myPos));
+    syncPortfolioToMyPos(['BTC', 'ETH']);
+
+    try {
+      localStorage.setItem(LS_KEYS.PORTFOLIO, JSON.stringify(state.portfolio));
+      localStorage.setItem(LS_KEYS.POS, JSON.stringify(state.myPos));
+    } catch (e) {}
+
     syncPositionInputs();
     renderPositionPnL();
     runDcaSimulation();
     renderStrategy();
     drawProChart();
-    showToast('원화·달러 평단이 저장되어 차트와 AI 전략에 반영되었습니다');
+    showToast('멀티 거래소 통합 평단이 저장되어 차트·전략에 반영되었습니다');
   }
 
   function renderPositionPnL() {
     const sym = state.asset;
-    document.getElementById('pos-card-title').innerText = `${sym} 내 매수평균가 (원화 기준 입력)`;
+    document.getElementById('pos-card-title').innerText = `${sym} 통합 포트폴리오 & 평단`;
     document.getElementById('pos-group-BTC').style.display = sym === 'BTC' ? 'block' : 'none';
     document.getElementById('pos-group-ETH').style.display = sym === 'ETH' ? 'block' : 'none';
     document.getElementById('my-pnl-krw-label').innerText = `${sym} 원화(₩) 기준 손익`;
@@ -4428,42 +5409,972 @@
     const simTitleEl = document.getElementById('sim-card-title');
     if (simTitleEl) simTitleEl.innerText = `${sym} 분할매수(물타기) 시뮬레이터`;
 
-    const pos = state.myPos[sym];
+    const hasDraft = !!state.portfolioDraft[sym];
+    const summary = computePortfolioSummary(sym, state.portfolioDraft[sym] || state.portfolio[sym]);
     const p = state.prices[sym];
+    const dec = sym === 'ETH' ? 2 : 0;
+
+    const badgeEl = document.getElementById('pos-completeness-badge');
+    if (badgeEl) {
+      if (hasDraft) {
+        badgeEl.innerText = summary.status === 'partial' ? '미저장 · 부분집계' : '미저장 변경중';
+        badgeEl.className = 'badge-tag gold';
+      } else if (summary.status === 'complete') {
+        badgeEl.innerText = '통합 평단 확정';
+        badgeEl.className = 'badge-tag green';
+      } else if (summary.status === 'partial') {
+        badgeEl.innerText = '일부 평단 미입력';
+        badgeEl.className = 'badge-tag gold';
+      } else if (summary.status === 'no_cost') {
+        badgeEl.innerText = '수량만 추적중';
+        badgeEl.className = 'badge-tag gold';
+      } else if (summary.status === 'price_only') {
+        badgeEl.innerText = '평단만 입력됨';
+        badgeEl.className = 'badge-tag blue';
+      } else {
+        badgeEl.innerText = '자동 환율 연동';
+        badgeEl.className = 'badge-tag green';
+      }
+    }
+
+    const sumQtyEl = document.getElementById('pf-summary-qty');
+    if (sumQtyEl) {
+      if (summary.totalQty > 0) {
+        const stakeDetail = (sym === 'ETH' && summary.totalPendingQty > 0)
+          ? ` (대기 ${fmtCoinQty(summary.totalPendingQty, sym)} 포함)`
+          : '';
+        sumQtyEl.innerText = `${fmtCoinQty(summary.totalQty, sym)} ${sym}${stakeDetail}`;
+      } else {
+        sumQtyEl.innerText = summary.status === 'price_only' ? `0 ${sym} (수량 미입력)` : `0 ${sym}`;
+      }
+    }
+
+    const distWrap = document.getElementById('pf-dist-wrap');
+    if (distWrap) {
+      if (summary.totalQty > 0) {
+        distWrap.style.display = 'block';
+        const uPct = (summary.upbit.qty / summary.totalQty) * 100;
+        const bPct = (summary.bithumb.qty / summary.totalQty) * 100;
+        const usPct = sym === 'ETH' ? (summary.upbitStaking.totalQty / summary.totalQty) * 100 : 0;
+        const bsPct = sym === 'ETH' ? (summary.bithumbStaking.totalQty / summary.totalQty) * 100 : 0;
+
+        const barU = document.getElementById('pf-bar-upbit');
+        const barB = document.getElementById('pf-bar-bithumb');
+        const barUS = document.getElementById('pf-bar-upbit-stake');
+        const barBS = document.getElementById('pf-bar-bithumb-stake');
+        if (barU) barU.style.width = `${uPct.toFixed(1)}%`;
+        if (barB) barB.style.width = `${bPct.toFixed(1)}%`;
+        if (barUS) barUS.style.width = `${usPct.toFixed(1)}%`;
+        if (barBS) barBS.style.width = `${bsPct.toFixed(1)}%`;
+
+        const legendEl = document.getElementById('pf-dist-legend');
+        if (legendEl) {
+          if (sym === 'ETH') {
+            legendEl.innerHTML = `
+              <span><i class="seed-dot" style="background:var(--blue);"></i>업비트 ${uPct.toFixed(1)}%</span>
+              <span><i class="seed-dot" style="background:var(--gold);"></i>빗썸 ${bPct.toFixed(1)}%</span>
+              <span><i class="seed-dot" style="background:var(--purple);"></i>업비트 스테이킹 ${usPct.toFixed(1)}%</span>
+              <span><i class="seed-dot" style="background:var(--green);"></i>빗썸 스테이킹 ${bsPct.toFixed(1)}%</span>
+            `;
+          } else {
+            legendEl.innerHTML = `
+              <span><i class="seed-dot" style="background:var(--blue);"></i>업비트 현물 ${uPct.toFixed(1)}%</span>
+              <span><i class="seed-dot" style="background:var(--gold);"></i>빗썸 현물 ${bPct.toFixed(1)}%</span>
+            `;
+          }
+        }
+      } else {
+        distWrap.style.display = 'none';
+      }
+    }
+
+    const sumAvgEl = document.getElementById('pf-summary-avg');
+    if (sumAvgEl) {
+      if (summary.unifiedAvgKrw > 0) {
+        const partSuffix = summary.status === 'partial' ? ' (확인분)' : '';
+        const estSuffix = summary.hasEstimatedAvg ? ' · 추정치 포함' : '';
+        sumAvgEl.innerText = `${fmtKrw(summary.unifiedAvgKrw)} / ${fmtUsd(summary.unifiedAvgUsd, dec)}${partSuffix}${estSuffix}`;
+        sumAvgEl.style.color = (summary.status === 'partial' || summary.hasEstimatedAvg) ? 'var(--gold)' : 'var(--text)';
+      } else {
+        sumAvgEl.innerText = summary.status === 'no_cost' ? '평단 미입력' : '미설정';
+        sumAvgEl.style.color = 'var(--text-sub)';
+      }
+    }
+
+    const warnEl = document.getElementById('pf-incomplete-warn');
+    if (warnEl) {
+      if (summary.status === 'partial') {
+        warnEl.style.display = 'block';
+        warnEl.innerText = `⚠️ ${summary.missingAvgLabels.join(', ')}의 평단가가 비어 있어 총 ${fmtCoinQty(summary.totalQty, sym)} ${sym} 중 확인분(${fmtCoinQty(summary.knownQty, sym)} ${sym} · 원금 ${fmtKrw(summary.knownCostBasis)}) 기준으로만 계산했습니다. 미입력 수량(${fmtCoinQty(summary.unknownQty, sym)} ${sym})의 평단을 입력하면 통합 평단이 확정됩니다.`;
+      } else if (summary.status === 'no_cost') {
+        warnEl.style.display = 'block';
+        warnEl.innerText = `ℹ️ 보유 수량(${fmtCoinQty(summary.totalQty, sym)} ${sym})만 입력되어 현재 평가금액만 산출됩니다. 거래소별 평단가(₩)를 입력하면 손익·물타기 진단을 함께 제공합니다.`;
+      } else if (summary.hasEstimatedAvg) {
+        warnEl.style.display = 'block';
+        warnEl.innerText = 'ℹ️ 스테이킹 평단가에 [보상 수량 포함 추정치]가 반영되어 있습니다. 실제 매수원금 기준 평단과 미세 차이가 있을 수 있으니 필요 시 수정해 주세요.';
+      } else {
+        warnEl.style.display = 'none';
+      }
+    }
+
     const krwEl = document.getElementById('my-pnl-krw-val');
     const usdEl = document.getElementById('my-pnl-usd-val');
     const evalRow = document.getElementById('my-eval-row');
     const evalEl = document.getElementById('my-eval-val');
 
-    if (pos.avgKrw > 0 && p.krw > 0) {
-      const pctKrw = ((p.krw - pos.avgKrw) / pos.avgKrw) * 100;
-      const diffKrw = p.krw - pos.avgKrw;
-      krwEl.innerText = `${pctKrw >= 0 ? '+' : ''}${pctKrw.toFixed(2)}% (${diffKrw >= 0 ? '+' : ''}${fmtKrw(diffKrw)})`;
+    if (summary.unifiedAvgKrw > 0 && p.krw > 0) {
+      const pctKrw = ((p.krw - summary.unifiedAvgKrw) / summary.unifiedAvgKrw) * 100;
+      const diffKrw = p.krw - summary.unifiedAvgKrw;
+      const partTag = summary.status === 'partial' ? ' (확인분)' : '';
+      krwEl.innerText = `${pctKrw >= 0 ? '+' : ''}${pctKrw.toFixed(2)}% (${diffKrw >= 0 ? '+' : ''}${fmtKrw(diffKrw)})${partTag}`;
       krwEl.style.color = pctKrw >= 0 ? 'var(--green)' : 'var(--red)';
 
-      const pctUsd = pos.avgUsd > 0 && p.usd > 0 ? ((p.usd - pos.avgUsd) / pos.avgUsd) * 100 : pctKrw;
-      const diffUsd = p.usd - pos.avgUsd;
-      usdEl.innerText = `${pctUsd >= 0 ? '+' : ''}${pctUsd.toFixed(2)}% (${diffUsd >= 0 ? '+' : ''}${fmtUsd(diffUsd, sym === 'ETH' ? 2 : 0)})`;
+      const pctUsd = summary.unifiedAvgUsd > 0 && p.usd > 0 ? ((p.usd - summary.unifiedAvgUsd) / summary.unifiedAvgUsd) * 100 : pctKrw;
+      const diffUsd = p.usd - summary.unifiedAvgUsd;
+      usdEl.innerText = `${pctUsd >= 0 ? '+' : ''}${pctUsd.toFixed(2)}% (${diffUsd >= 0 ? '+' : ''}${fmtUsd(diffUsd, dec)})${partTag}`;
       usdEl.style.color = pctUsd >= 0 ? 'var(--green)' : 'var(--red)';
-
-      if (pos.qty > 0) {
-        evalRow.style.display = 'flex';
-        const totalEvalKrw = p.krw * pos.qty;
-        const totalPnlKrw = (p.krw - pos.avgKrw) * pos.qty;
-        evalEl.innerText = `${fmtKrw(totalEvalKrw)} (${totalPnlKrw >= 0 ? '+' : ''}${fmtKrw(totalPnlKrw)})`;
-        evalEl.style.color = totalPnlKrw >= 0 ? 'var(--green)' : 'var(--red)';
-      } else {
-        evalRow.style.display = 'none';
-      }
     } else {
       krwEl.innerText = '미설정';
       krwEl.style.color = 'var(--text-sub)';
       usdEl.innerText = '미설정';
       usdEl.style.color = 'var(--text-sub)';
-      evalRow.style.display = 'none';
+    }
+
+    if (evalRow && evalEl) {
+      if (summary.totalQty > 0 && p.krw > 0) {
+        evalRow.style.display = 'flex';
+        const totalEvalKrw = p.krw * summary.totalQty;
+        if (summary.isComplete) {
+          const totalPnlKrw = totalEvalKrw - summary.knownCostBasis;
+          evalEl.innerText = `${fmtKrw(totalEvalKrw)} (원금 ${fmtKrw(summary.knownCostBasis)} · ${totalPnlKrw >= 0 ? '+' : ''}${fmtKrw(totalPnlKrw)})`;
+          evalEl.style.color = totalPnlKrw >= 0 ? 'var(--green)' : 'var(--red)';
+        } else if (summary.status === 'partial') {
+          const knownEvalKrw = p.krw * summary.knownQty;
+          const knownPnlKrw = knownEvalKrw - summary.knownCostBasis;
+          evalEl.innerText = `${fmtKrw(totalEvalKrw)} (확인분 손익 ${knownPnlKrw >= 0 ? '+' : ''}${fmtKrw(knownPnlKrw)})`;
+          evalEl.style.color = knownPnlKrw >= 0 ? 'var(--green)' : 'var(--red)';
+        } else {
+          evalEl.innerText = `${fmtKrw(totalEvalKrw)} (매수원금 미입력)`;
+          evalEl.style.color = 'var(--text)';
+        }
+      } else {
+        evalRow.style.display = 'none';
+      }
     }
 
     runDcaSimulation();
+  }
+
+  // =========================================================
+  // Stage 3: JSON Backup/Restore, Free Text Parser, Gemini Vision & Staging Modal
+  // =========================================================
+  function buildPortfolioExportPayload() {
+    const cleanBtc = sanitizePortfolioBucket(state.portfolioDraft.BTC || state.portfolio.BTC, 'BTC');
+    const cleanEth = sanitizePortfolioBucket(state.portfolioDraft.ETH || state.portfolio.ETH, 'ETH');
+    return {
+      app: 'oh-my-crypto-pro',
+      schemaVersion: 2,
+      exportedAt: new Date().toISOString(),
+      portfolio: {
+        BTC: cleanBtc,
+        ETH: cleanEth
+      }
+    };
+  }
+
+  function exportPortfolioJson() {
+    const payload = buildPortfolioExportPayload();
+    const jsonStr = JSON.stringify(payload, null, 2);
+    const d = new Date();
+    const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+    const filename = `oh-my-crypto-backup-${stamp}.json`;
+
+    try {
+      const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast('백업 JSON 파일 다운로드가 시작되었습니다 (API 키 미포함)');
+    } catch (e) {
+      copyPortfolioJson();
+    }
+  }
+
+  async function copyPortfolioJson() {
+    const payload = buildPortfolioExportPayload();
+    const jsonStr = JSON.stringify(payload, null, 2);
+    const pasteBox = document.getElementById('pf-json-paste-box');
+    const pasteArea = document.getElementById('input-json-restore');
+    if (pasteBox && pasteArea) {
+      pasteBox.style.display = 'block';
+      pasteArea.value = jsonStr;
+    }
+
+    let copied = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(jsonStr);
+        copied = true;
+      }
+    } catch (e) {}
+
+    if (!copied && pasteArea) {
+      try {
+        pasteArea.focus();
+        pasteArea.select();
+        copied = document.execCommand('copy');
+      } catch (e) {}
+    }
+
+    showToast(copied ? '순수 포트폴리오 JSON이 클립보드에 복사되었습니다' : '아래 텍스트 상자에서 JSON을 복사해 주세요');
+  }
+
+  function triggerImportJsonFile() {
+    const inp = document.getElementById('pf-json-file');
+    if (inp) {
+      inp.value = '';
+      inp.click();
+    }
+  }
+
+  function handleImportJsonFile(event) {
+    const file = event && event.target && event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      applyImportedJsonString(String(reader.result || ''));
+    };
+    reader.onerror = () => {
+      showToast('백업 파일을 읽는 중 오류가 발생했습니다');
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  function toggleJsonPasteBox() {
+    const box = document.getElementById('pf-json-paste-box');
+    if (!box) return;
+    const nextOpen = box.style.display === 'none' || !box.style.display;
+    box.style.display = nextOpen ? 'block' : 'none';
+  }
+
+  function importPortfolioJsonText() {
+    const area = document.getElementById('input-json-restore');
+    const raw = area ? area.value.trim() : '';
+    if (!raw) {
+      showToast('복원할 백업 JSON 문자열을 먼저 붙여넣어 주세요');
+      return;
+    }
+    applyImportedJsonString(raw);
+  }
+
+  function applyImportedJsonString(rawText) {
+    let parsed = null;
+    try {
+      parsed = JSON.parse(rawText);
+    } catch (e) {
+      showToast('유효한 JSON 형식이 아닙니다. 중괄호({}) 전체가 복사되었는지 확인하세요');
+      return;
+    }
+
+    if (!parsed || typeof parsed !== 'object') {
+      showToast('백업 데이터 구조가 올바르지 않습니다');
+      return;
+    }
+
+    // Security sanitization: strip any accidental API key fields
+    ['apiKey', 'geminiApiKey', 'cp_gemini_api_key', 'key'].forEach(k => {
+      if (k in parsed) delete parsed[k];
+      if (parsed.portfolio && typeof parsed.portfolio === 'object' && k in parsed.portfolio) {
+        delete parsed.portfolio[k];
+      }
+    });
+
+    const pfRoot = (parsed.portfolio && typeof parsed.portfolio === 'object') ? parsed.portfolio : parsed;
+    if (!pfRoot.BTC && !pfRoot.ETH) {
+      showToast('백업 JSON 안에 BTC 또는 ETH 포트폴리오 항목이 없습니다');
+      return;
+    }
+
+    state.portfolio = {
+      version: 2,
+      BTC: sanitizePortfolioBucket(pfRoot.BTC || createEmptyPortfolioBucket('BTC'), 'BTC'),
+      ETH: sanitizePortfolioBucket(pfRoot.ETH || createEmptyPortfolioBucket('ETH'), 'ETH')
+    };
+    state.portfolioDraft = { BTC: null, ETH: null };
+
+    syncPortfolioToMyPos(['BTC', 'ETH']);
+    try {
+      localStorage.setItem(LS_KEYS.PORTFOLIO, JSON.stringify(state.portfolio));
+      localStorage.setItem(LS_KEYS.POS, JSON.stringify(state.myPos));
+    } catch (e) {}
+
+    syncPositionInputs();
+    renderPositionPnL();
+    runDcaSimulation();
+    renderStrategy();
+    drawProChart();
+    showToast('백업 JSON 포트폴리오가 안전하게 복원되었습니다');
+  }
+
+  // BYO-Key Gemini API Management (Local Browser Only)
+  function getStoredGeminiKey() {
+    try {
+      return (localStorage.getItem(LS_KEYS.GEMINI_KEY) || '').trim();
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function getStoredGeminiModel() {
+    try {
+      const m = localStorage.getItem(LS_KEYS.GEMINI_MODEL);
+      return (m === 'gemini-2.0-flash' || m === 'gemini-2.5-flash') ? m : 'gemini-2.5-flash';
+    } catch (e) {
+      return 'gemini-2.5-flash';
+    }
+  }
+
+  function updateGeminiStatusBadge() {
+    const key = getStoredGeminiKey();
+    const badge = document.getElementById('gemini-status-badge');
+    const visionBtn = document.getElementById('btn-vision-upload');
+    if (badge) {
+      if (key) {
+        badge.innerText = '비전 AI 활성';
+        badge.className = 'badge-tag gold';
+      } else {
+        badge.innerText = '로컬 무료';
+        badge.className = 'badge-tag green';
+      }
+    }
+    if (visionBtn) {
+      visionBtn.innerText = key ? '📷 스크린샷 AI 인식' : '📷 스크린샷 인식 (키 설정)';
+    }
+  }
+
+  function loadGeminiSettings() {
+    const keyInp = document.getElementById('input-gemini-key');
+    const modSel = document.getElementById('select-gemini-model');
+    if (keyInp) keyInp.value = getStoredGeminiKey();
+    if (modSel) modSel.value = getStoredGeminiModel();
+    updateGeminiStatusBadge();
+  }
+
+  function toggleGeminiKeyVis() {
+    const inp = document.getElementById('input-gemini-key');
+    const btn = document.getElementById('btn-gem-eye');
+    if (!inp || !btn) return;
+    if (inp.type === 'password') {
+      inp.type = 'text';
+      btn.innerText = '숨김';
+    } else {
+      inp.type = 'password';
+      btn.innerText = '보기';
+    }
+  }
+
+  function onGeminiModelChange() {
+    const modSel = document.getElementById('select-gemini-model');
+    if (!modSel) return;
+    try {
+      localStorage.setItem(LS_KEYS.GEMINI_MODEL, modSel.value);
+    } catch (e) {}
+    showToast(`인식 모델이 ${modSel.value}로 설정되었습니다`);
+  }
+
+  function saveGeminiKey() {
+    const inp = document.getElementById('input-gemini-key');
+    const val = inp ? inp.value.trim() : '';
+    if (!val) {
+      showToast('저장할 Gemini API 키를 입력해 주세요');
+      return;
+    }
+    if (val.length < 20) {
+      showToast('API 키 길이가 너무 짧습니다. Google AI Studio 키를 확인해 주세요');
+      return;
+    }
+    try {
+      localStorage.setItem(LS_KEYS.GEMINI_KEY, val);
+    } catch (e) {}
+    updateGeminiStatusBadge();
+    showToast('Gemini API 키가 현재 브라우저에만 안전하게 저장되었습니다');
+  }
+
+  function clearGeminiKey() {
+    try {
+      localStorage.removeItem(LS_KEYS.GEMINI_KEY);
+    } catch (e) {}
+    const inp = document.getElementById('input-gemini-key');
+    if (inp) {
+      inp.value = '';
+      inp.type = 'password';
+    }
+    const btn = document.getElementById('btn-gem-eye');
+    if (btn) btn.innerText = '보기';
+    updateGeminiStatusBadge();
+    showToast('저장된 Gemini API 키가 삭제되었습니다');
+  }
+
+  // Free Clipboard Text Parser
+  function openTextImportModal() {
+    const coinSel = document.getElementById('txt-imp-coin');
+    const targetSel = document.getElementById('txt-imp-target');
+    const rawArea = document.getElementById('txt-imp-raw');
+    if (coinSel) coinSel.value = 'auto';
+    if (targetSel) targetSel.value = 'auto';
+    if (rawArea) rawArea.value = '';
+    const backdrop = document.getElementById('pf-text-backdrop');
+    if (backdrop) backdrop.classList.add('open');
+  }
+
+  function closeTextImportModal(e) {
+    if (!e || e.target.id === 'pf-text-backdrop') {
+      const backdrop = document.getElementById('pf-text-backdrop');
+      if (backdrop) backdrop.classList.remove('open');
+    }
+  }
+
+  function parseKoreanNumberToken(str) {
+    if (!str) return 0;
+    const cleaned = String(str).replace(/,/g, '').trim();
+    const mMan = cleaned.match(/^([+-]?\d+(?:\.\d+)?)\s*만\s*원?$/);
+    if (mMan) return parseFloat(mMan[1]) * 10000;
+    const num = parseFloat(cleaned.replace(/[^0-9.+-]/g, ''));
+    return isFinite(num) ? num : 0;
+  }
+
+  function parseExchangeClipboardText(rawText, coinPref = 'auto', targetPref = 'auto') {
+    const text = String(rawText || '').trim();
+    const notes = [];
+
+    // 1. Detect asset
+    let coin = coinPref;
+    if (coin === 'auto') {
+      const hasEth = /(이더리움|\bETH\b)/i.test(text);
+      const hasBtc = /(비트코인|\bBTC\b)/i.test(text);
+      if (hasEth && !hasBtc) coin = 'ETH';
+      else if (hasBtc && !hasEth) coin = 'BTC';
+      else coin = state.asset || 'BTC';
+    }
+
+    // 2. Detect exchange & staking
+    const isBithumb = /(빗썸|bithumb)/i.test(text);
+    const isUpbit = /(업비트|upbit)/i.test(text);
+    const hasStakeWord = /(스테이킹|staking|예치|언스테이킹|대기\s*수량)/i.test(text);
+
+    let target = targetPref;
+    if (target === 'auto') {
+      if (hasStakeWord && coin === 'ETH') {
+        target = isBithumb ? 'bithumbStaking' : 'upbitStaking';
+      } else {
+        target = isBithumb ? 'bithumb' : 'upbit';
+      }
+    }
+
+    // Enforce domain rule: BTC has no native staking
+    if (coin === 'BTC' && (target === 'upbitStaking' || target === 'bithumbStaking')) {
+      target = target === 'bithumbStaking' ? 'bithumb' : 'upbit';
+      notes.push('비트코인(BTC)은 스테이킹 대상에서 제외되어 현물 버킷으로 자동 전환했습니다.');
+    }
+
+    // 3. Extract quantities & KRW figures
+    let qty = 0;
+    let pendingQty = 0;
+    let avgKrw = 0;
+    let evalKrw = 0;
+    let pnlKrw = 0;
+
+    // Pending / unstaking qty
+    const mPending = text.match(/(?:대기|언스테이킹)(?:\s*수량)?\s*[:：]?\s*([0-9,]+(?:\.[0-9]+)?)/i);
+    if (mPending) {
+      pendingQty = parseKoreanNumberToken(mPending[1]);
+    }
+
+    // Staked / holding qty
+    const mStakeQty = text.match(/(?:예치|스테이킹)(?:\s*수량)?\s*[:：]?\s*([0-9,]+(?:\.[0-9]+)?)/i);
+    const mHoldQty = text.match(/(?:보유\s*수량|보유량|수량)\s*[:：]?\s*([0-9,]+(?:\.[0-9]+)?)/i);
+    const mTickerQty = text.match(/([0-9,]+(?:\.[0-9]+)?)\s*(?:BTC|ETH)\b/i);
+
+    if (mStakeQty) {
+      qty = parseKoreanNumberToken(mStakeQty[1]);
+    } else if (mHoldQty) {
+      qty = parseKoreanNumberToken(mHoldQty[1]);
+    } else if (mTickerQty) {
+      qty = parseKoreanNumberToken(mTickerQty[1]);
+    }
+
+    // Average buy price (KRW)
+    const mAvg = text.match(/(?:매수\s*평균가|평균\s*매수가|평단가|평단)\s*[:：]?\s*([0-9,]+(?:\.[0-9]+)?(?:\s*만)?)\s*원?/i);
+    if (mAvg) {
+      avgKrw = Math.round(parseKoreanNumberToken(mAvg[1]));
+    }
+
+    // Evaluation amount & PnL (for optional ETH staking reverse calc)
+    const mEval = text.match(/(?:총\s*평가액|평가\s*금액|평가액)\s*[:：]?\s*([0-9,]+(?:\.[0-9]+)?(?:\s*만)?)\s*원?/i);
+    if (mEval) {
+      evalKrw = Math.round(parseKoreanNumberToken(mEval[1]));
+    }
+    const mPnl = text.match(/(?:평가\s*손익|수익금)\s*[:：]?\s*([+-]?\s*[0-9,]+(?:\.[0-9]+)?(?:\s*만)?)\s*원?/i);
+    if (mPnl) {
+      pnlKrw = Math.round(parseKoreanNumberToken(mPnl[1].replace(/\s+/g, '')));
+    }
+
+    if (qty <= 0 && avgKrw <= 0) {
+      notes.push('텍스트에서 수량 또는 평단가 숫자를 찾지 못했습니다. 검증창에서 직접 입력해 주세요.');
+    }
+
+    return {
+      sourceType: 'text',
+      sourceLabel: '클립보드 텍스트 자동파싱 (무료)',
+      rawSummary: text.slice(0, 320),
+      coin,
+      target,
+      qty,
+      pendingQty: (coin === 'ETH' && (target === 'upbitStaking' || target === 'bithumbStaking')) ? pendingQty : 0,
+      avgKrw,
+      isEstimated: false,
+      evalKrw,
+      pnlKrw,
+      notes
+    };
+  }
+
+  function runClipboardImport() {
+    const raw = document.getElementById('txt-imp-raw')?.value.trim() || '';
+    if (!raw) {
+      showToast('거래소에서 복사한 텍스트를 먼저 붙여넣어 주세요');
+      return;
+    }
+    const coinPref = document.getElementById('txt-imp-coin')?.value || 'auto';
+    const targetPref = document.getElementById('txt-imp-target')?.value || 'auto';
+    const parsed = parseExchangeClipboardText(raw, coinPref, targetPref);
+    closeTextImportModal();
+    openStagingModal(parsed);
+  }
+
+  // Optional Free Gemini Vision OCR
+  function triggerVisionUpload() {
+    const key = getStoredGeminiKey();
+    if (!key) {
+      showToast('스크린샷 AI 인식은 하단에서 무료 Gemini API 키 저장 후 사용할 수 있습니다 (텍스트 자동입력은 키 없이 가능)');
+      const keyInp = document.getElementById('input-gemini-key');
+      if (keyInp) keyInp.focus();
+      return;
+    }
+    if (state.visionBusy) {
+      showToast('이전 스크린샷을 분석 중입니다. 잠시만 기다려 주세요');
+      return;
+    }
+    const fileInp = document.getElementById('pf-vision-file');
+    if (fileInp) {
+      fileInp.value = '';
+      fileInp.click();
+    }
+  }
+
+  function compressImageToJpegBase64(file, maxDim = 1280, quality = 0.82) {
+    return new Promise((resolve, reject) => {
+      const objUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', quality);
+          const base64 = dataUrl.split(',')[1] || '';
+          canvas.width = 0;
+          canvas.height = 0;
+          resolve({ mimeType: 'image/jpeg', data: base64 });
+        } catch (err) {
+          reject(err);
+        } finally {
+          URL.revokeObjectURL(objUrl);
+        }
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objUrl);
+        reject(new Error('이미지를 디코딩할 수 없습니다'));
+      };
+      img.src = objUrl;
+    });
+  }
+
+  async function handleVisionFileChange(event) {
+    const files = Array.from((event && event.target && event.target.files) || []).slice(0, 3);
+    if (files.length === 0) return;
+
+    const apiKey = getStoredGeminiKey();
+    if (!apiKey) {
+      showToast('Gemini API 키가 설정되지 않았습니다');
+      return;
+    }
+    if (state.visionBusy) return;
+
+    state.visionBusy = true;
+    const btn = document.getElementById('btn-vision-upload');
+    const prevBtnTxt = btn ? btn.innerText : '📷 스크린샷 AI 인식';
+    if (btn) {
+      btn.disabled = true;
+      btn.innerText = '⏳ AI 화면 분석중...';
+    }
+    showToast(`거래소 스크린샷 ${files.length}장 분석 중...`);
+
+    try {
+      const inlineParts = [];
+      for (const f of files) {
+        const compressed = await compressImageToJpegBase64(f);
+        inlineParts.push({
+          inline_data: {
+            mime_type: compressed.mimeType,
+            data: compressed.data
+          }
+        });
+      }
+
+      const model = getStoredGeminiModel();
+      const prompt = [
+        '당신은 한국 암호화폐 거래소(업비트, 빗썸) 자산/스테이킹 화면 숫자 추출기입니다.',
+        '첨부된 스크린샷에서 BTC 또는 ETH 보유 정보를 읽고 반드시 아래 JSON 스키마로만 응답하세요.',
+        '규칙:',
+        '1. 비트코인(BTC)은 스테이킹이 없으므로 isStaking은 반드시 false로 반환하세요.',
+        '2. 이더리움(ETH) 스테이킹 화면이면 isStaking을 true로, 예치 수량(qty)과 대기/언스테이킹 수량(pendingQty)을 구분하세요.',
+        '3. 화면에 직접 표시된 원화 매수평균가가 있으면 avgKrw에 넣고, 없으면 0으로 두세요. 평가금액(evalKrw)과 평가손익(pnlKrw)이 보이면 함께 추출하세요.',
+        '4. 여러 코인이 섞여 있으면 BTC 또는 ETH 중 가장 주요한 1개만 추출하고 hasMultipleCoins를 true로 표시하세요.',
+        'JSON 형식: {"exchange":"upbit|bithumb|unknown","coin":"BTC|ETH","isStaking":false,"qty":0,"pendingQty":0,"avgKrw":0,"evalKrw":0,"pnlKrw":0,"hasMultipleCoins":false,"screenSummary":"한줄요약"}'
+      ].join('\n');
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            role: 'user',
+            parts: [{ text: prompt }, ...inlineParts]
+          }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.1
+          }
+        })
+      });
+
+      if (!res.ok) {
+        if (res.status === 400 || res.status === 403) {
+          throw new Error('API 키가 유효하지 않거나 권한이 없습니다 (400/403). 키를 확인해 주세요.');
+        } else if (res.status === 429) {
+          throw new Error('무료 Gemini API 호출 한도를 초과했습니다 (429). 잠시 후 다시 시도하거나 텍스트 자동입력을 이용해 주세요.');
+        } else {
+          throw new Error(`Gemini API 오류 (HTTP ${res.status})`);
+        }
+      }
+
+      const json = await res.json();
+      const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const cleanedJsonText = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+      const extracted = JSON.parse(cleanedJsonText);
+
+      const coin = extracted.coin === 'ETH' ? 'ETH' : 'BTC';
+      const isBithumb = extracted.exchange === 'bithumb';
+      const wantsStake = coin === 'ETH' && Boolean(extracted.isStaking);
+      let target = isBithumb ? 'bithumb' : 'upbit';
+      if (wantsStake) {
+        target = isBithumb ? 'bithumbStaking' : 'upbitStaking';
+      }
+
+      const notes = [];
+      if (extracted.coin === 'BTC' && extracted.isStaking) {
+        notes.push('BTC는 스테이킹을 지원하지 않아 현물 버킷으로 전환되었습니다.');
+      }
+      if (extracted.hasMultipleCoins) {
+        notes.push('화면에 여러 종목이 함께 감지되었습니다. 단일 종목 기준 수량·평단인지 반드시 확인해 주세요.');
+      }
+
+      openStagingModal({
+        sourceType: 'vision',
+        sourceLabel: `Gemini Vision OCR (${model})`,
+        rawSummary: String(extracted.screenSummary || '스크린샷 인식 완료'),
+        coin,
+        target,
+        qty: safePosNum(extracted.qty),
+        pendingQty: wantsStake ? safePosNum(extracted.pendingQty) : 0,
+        avgKrw: Math.round(safePosNum(extracted.avgKrw)),
+        isEstimated: false,
+        evalKrw: Math.round(safePosNum(extracted.evalKrw)),
+        pnlKrw: isFinite(Number(extracted.pnlKrw)) ? Math.round(Number(extracted.pnlKrw)) : 0,
+        notes
+      });
+    } catch (err) {
+      const msg = (err && err.message) ? err.message : '네트워크 또는 브라우저 보안 정책으로 인식에 실패했습니다. 거래소 텍스트 자동입력을 이용해 주세요.';
+      showToast(msg);
+    } finally {
+      state.visionBusy = false;
+      if (btn) {
+        btn.disabled = false;
+        btn.innerText = prevBtnTxt;
+      }
+    }
+  }
+
+  // Staging Verification Modal
+  function openStagingModal(data) {
+    state.stagingData = {
+      sourceType: data.sourceType || 'text',
+      sourceLabel: data.sourceLabel || '검증 필요',
+      rawSummary: data.rawSummary || '',
+      coin: data.coin === 'ETH' ? 'ETH' : 'BTC',
+      target: data.target || 'upbit',
+      qty: safePosNum(data.qty),
+      pendingQty: safePosNum(data.pendingQty),
+      avgKrw: Math.round(safePosNum(data.avgKrw)),
+      isEstimated: Boolean(data.isEstimated),
+      evalKrw: Math.round(safePosNum(data.evalKrw)),
+      pnlKrw: isFinite(Number(data.pnlKrw)) ? Math.round(Number(data.pnlKrw)) : 0,
+      notes: Array.isArray(data.notes) ? [...data.notes] : []
+    };
+
+    const st = state.stagingData;
+    const titleEl = document.getElementById('stg-modal-title');
+    const srcBadge = document.getElementById('stg-source-badge');
+    const rawBox = document.getElementById('stg-raw-box');
+    const warnBox = document.getElementById('stg-warn-box');
+
+    if (titleEl) titleEl.innerText = '인식 결과 검증 및 반영';
+    if (srcBadge) {
+      srcBadge.innerText = st.sourceLabel;
+      srcBadge.className = st.sourceType === 'vision' ? 'badge-tag gold' : 'badge-tag blue';
+    }
+    if (rawBox) {
+      rawBox.innerText = st.rawSummary ? `원문 요약: ${st.rawSummary}` : '인식된 수치를 확인하고 필요 시 수정 후 반영하세요.';
+    }
+    if (warnBox) {
+      if (st.notes.length > 0) {
+        warnBox.style.display = 'block';
+        warnBox.innerText = `⚠️ ${st.notes.join(' ')}`;
+      } else {
+        warnBox.style.display = 'none';
+      }
+    }
+
+    const coinSel = document.getElementById('stg-coin');
+    const targetSel = document.getElementById('stg-target');
+    if (coinSel) coinSel.value = st.coin;
+    if (targetSel) targetSel.value = st.target;
+
+    const qtyInp = document.getElementById('stg-qty');
+    const pendInp = document.getElementById('stg-pending');
+    const avgInp = document.getElementById('stg-avg');
+    const revEvalInp = document.getElementById('stg-rev-eval');
+    const revPnlInp = document.getElementById('stg-rev-pnl');
+    const revChk = document.getElementById('stg-rev-confirm');
+
+    if (qtyInp) qtyInp.value = st.qty > 0 ? st.qty : '';
+    if (pendInp) pendInp.value = st.pendingQty > 0 ? st.pendingQty : '';
+    if (avgInp) avgInp.value = st.avgKrw > 0 ? st.avgKrw : '';
+    if (revEvalInp) revEvalInp.value = st.evalKrw > 0 ? st.evalKrw : '';
+    if (revPnlInp) revPnlInp.value = st.pnlKrw !== 0 ? st.pnlKrw : '';
+    if (revChk) revChk.checked = false;
+
+    onStagingCoinOrTargetChange();
+    const backdrop = document.getElementById('pf-staging-backdrop');
+    if (backdrop) backdrop.classList.add('open');
+  }
+
+  function closeStagingModal(e) {
+    if (!e || e.target.id === 'pf-staging-backdrop') {
+      const backdrop = document.getElementById('pf-staging-backdrop');
+      if (backdrop) backdrop.classList.remove('open');
+    }
+  }
+
+  function onStagingCoinOrTargetChange() {
+    const coinSel = document.getElementById('stg-coin');
+    const targetSel = document.getElementById('stg-target');
+    if (!coinSel || !targetSel) return;
+
+    const coin = coinSel.value === 'ETH' ? 'ETH' : 'BTC';
+    const isBtc = coin === 'BTC';
+
+    // Disable ETH-only staking options when BTC is selected
+    Array.from(targetSel.options).forEach(opt => {
+      if (opt.dataset && opt.dataset.ethOnly === '1') {
+        opt.disabled = isBtc;
+      }
+    });
+
+    if (isBtc && (targetSel.value === 'upbitStaking' || targetSel.value === 'bithumbStaking')) {
+      targetSel.value = targetSel.value === 'bithumbStaking' ? 'bithumb' : 'upbit';
+    }
+
+    const isStake = !isBtc && (targetSel.value === 'upbitStaking' || targetSel.value === 'bithumbStaking');
+    const qtyLbl = document.getElementById('stg-qty-lbl');
+    const pendWrap = document.getElementById('stg-pending-wrap');
+    const revBox = document.getElementById('stg-rev-box');
+
+    if (qtyLbl) qtyLbl.innerText = isStake ? `예치 수량 (${coin})` : `보유 수량 (${coin})`;
+    if (pendWrap) pendWrap.style.display = isStake ? 'block' : 'none';
+    if (revBox) revBox.style.display = isStake ? 'block' : 'none';
+
+    onStagingValueEdit();
+  }
+
+  function onStagingValueEdit() {
+    const avgVal = safePosNum(document.getElementById('stg-avg')?.value);
+    const badge = document.getElementById('stg-avg-type-badge');
+    const helper = document.getElementById('stg-avg-helper');
+    const isEst = Boolean(state.stagingData && state.stagingData.isEstimated && Math.round(avgVal) === Math.round(state.stagingData.avgKrw));
+
+    if (badge) {
+      if (avgVal <= 0) {
+        badge.innerText = '미입력 (수량만 반영)';
+        badge.className = 'badge-tag';
+      } else if (isEst) {
+        badge.innerText = '보상 포함 추정치';
+        badge.className = 'badge-tag gold';
+      } else {
+        badge.innerText = '직접 확인됨';
+        badge.className = 'badge-tag green';
+      }
+    }
+
+    if (helper) {
+      if (avgVal > 0) {
+        const fx = state.usdtKrw > 0 ? state.usdtKrw : 1450;
+        const coin = document.getElementById('stg-coin')?.value || 'BTC';
+        helper.innerText = `${fmtKoreanUnit(avgVal)} (${fmtUsd(avgVal / fx, coin === 'ETH' ? 2 : 0)})`;
+        helper.style.color = isEst ? 'var(--gold)' : 'var(--green)';
+      } else {
+        helper.innerText = '평단가를 비워두면 수량만 등록되며 기존 평단 왜곡을 방지합니다.';
+        helper.style.color = 'var(--text-sub)';
+      }
+    }
+  }
+
+  function runStagingReverseCalc() {
+    const coin = document.getElementById('stg-coin')?.value || 'BTC';
+    const target = document.getElementById('stg-target')?.value || 'upbit';
+    if (coin !== 'ETH' || (target !== 'upbitStaking' && target !== 'bithumbStaking')) {
+      showToast('평단 역산은 ETH 스테이킹 항목에서만 사용할 수 있습니다');
+      return;
+    }
+
+    const confirmed = document.getElementById('stg-rev-confirm')?.checked;
+    if (!confirmed) {
+      showToast('이더리움(ETH) 단일 종목 기준 평가액·손익임을 먼저 체크해 주세요');
+      return;
+    }
+
+    const stakedQty = safePosNum(document.getElementById('stg-qty')?.value);
+    const pendingQty = safePosNum(document.getElementById('stg-pending')?.value);
+    const totalQty = stakedQty + pendingQty;
+    const evalKrw = safePosNum(document.getElementById('stg-rev-eval')?.value);
+    const pnlKrw = Number(document.getElementById('stg-rev-pnl')?.value) || 0;
+
+    if (totalQty <= 0 || evalKrw <= 0) {
+      showToast('예치·대기 합계 수량과 총 평가액(₩)을 먼저 입력해 주세요');
+      return;
+    }
+
+    const costBasis = evalKrw - pnlKrw;
+    if (costBasis <= 0) {
+      showToast('역산된 매수원금이 0원 이하입니다. 평가액과 평가손익 부호(+/-)를 다시 확인해 주세요');
+      return;
+    }
+
+    const estAvg = Math.round(costBasis / totalQty);
+    const avgInp = document.getElementById('stg-avg');
+    if (avgInp) avgInp.value = estAvg;
+
+    if (state.stagingData) {
+      state.stagingData.avgKrw = estAvg;
+      state.stagingData.isEstimated = true;
+    }
+    onStagingValueEdit();
+    showToast(`역산 추정 평단 ₩${estAvg.toLocaleString()} 적용됨 (보상 수량 포함 추정치)`);
+  }
+
+  function applyStagingResult(saveImmediately = true) {
+    const coin = document.getElementById('stg-coin')?.value === 'ETH' ? 'ETH' : 'BTC';
+    let target = document.getElementById('stg-target')?.value || 'upbit';
+    if (coin === 'BTC' && (target === 'upbitStaking' || target === 'bithumbStaking')) {
+      target = target === 'bithumbStaking' ? 'bithumb' : 'upbit';
+    }
+
+    const qty = safePosNum(document.getElementById('stg-qty')?.value);
+    const pendingQty = (coin === 'ETH' && (target === 'upbitStaking' || target === 'bithumbStaking'))
+      ? safePosNum(document.getElementById('stg-pending')?.value)
+      : 0;
+    const avgKrw = Math.round(safePosNum(document.getElementById('stg-avg')?.value));
+    const isEst = Boolean(
+      state.stagingData &&
+      state.stagingData.isEstimated &&
+      avgKrw > 0 &&
+      avgKrw === Math.round(state.stagingData.avgKrw)
+    );
+
+    if (qty <= 0 && pendingQty <= 0 && avgKrw <= 0) {
+      showToast('반영할 수량 또는 평단가를 1개 이상 입력해 주세요');
+      return;
+    }
+
+    // Switch active asset to match the verified coin
+    if (state.asset !== coin) {
+      switchAsset(coin);
+    }
+
+    const low = coin.toLowerCase();
+    const setFormVal = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.value = val > 0 ? val : '';
+    };
+
+    if (target === 'upbit') {
+      setFormVal(`pf-${low}-upbit-qty`, qty);
+      setFormVal(`pf-${low}-upbit-avg`, avgKrw);
+    } else if (target === 'bithumb') {
+      setFormVal(`pf-${low}-bithumb-qty`, qty);
+      setFormVal(`pf-${low}-bithumb-avg`, avgKrw);
+    } else if (target === 'upbitStaking' && coin === 'ETH') {
+      setFormVal('pf-eth-upbit-stake-qty', qty);
+      setFormVal('pf-eth-upbit-stake-pending', pendingQty);
+      setFormVal('pf-eth-upbit-stake-avg', avgKrw);
+      state.portfolio.ETH.upbitStaking.avgKrw = avgKrw;
+      state.portfolio.ETH.upbitStaking.isEstimated = isEst;
+    } else if (target === 'bithumbStaking' && coin === 'ETH') {
+      setFormVal('pf-eth-bithumb-stake-qty', qty);
+      setFormVal('pf-eth-bithumb-stake-pending', pendingQty);
+      setFormVal('pf-eth-bithumb-stake-avg', avgKrw);
+      state.portfolio.ETH.bithumbStaking.avgKrw = avgKrw;
+      state.portfolio.ETH.bithumbStaking.isEstimated = isEst;
+    }
+
+    closeStagingModal();
+
+    if (saveImmediately) {
+      saveMyAvgPrices();
+    } else {
+      onPortfolioInput(coin);
+      showToast('입력란에 반영되었습니다. 확인 후 하단 저장 버튼을 눌러 확정하세요');
+    }
   }
 
   // =========================================================
@@ -4547,25 +6458,28 @@
 
     let newAvgKrw = effectiveBuyPrice;
     let dropPct = 0;
+    const isPartialPos = pos.status === 'partial' && pos.knownQty > 0 && pos.unknownQty > 0;
+    const partialSuffix = isPartialPos ? ` (확인분 ${fmtCoinQty(pos.knownQty, sym)} 기준 · 미입력 제외)` : '';
 
     if (pos.avgKrw > 0) {
-      const existingQty = pos.qty > 0 ? pos.qty : 1;
-      const totalCost = (pos.avgKrw * existingQty) + addKrw;
+      const existingQty = isPartialPos ? pos.knownQty : (pos.qty > 0 ? pos.qty : 1);
+      const existingCost = isPartialPos ? pos.knownCostBasis : (pos.avgKrw * existingQty);
+      const totalCost = existingCost + addKrw;
       const totalQty = existingQty + addQty;
       newAvgKrw = totalQty > 0 ? totalCost / totalQty : pos.avgKrw;
       dropPct = ((pos.avgKrw - newAvgKrw) / pos.avgKrw) * 100;
 
-      if (newAvgEl) newAvgEl.innerText = fmtKrw(newAvgKrw);
+      if (newAvgEl) newAvgEl.innerText = `${fmtKrw(newAvgKrw)}${isPartialPos ? ' (확인분)' : ''}`;
 
       if (dropPctEl) {
         if (dropPct > 0) {
-          dropPctEl.innerText = `-${dropPct.toFixed(2)}% 인하 (평단 방어)`;
+          dropPctEl.innerText = `-${dropPct.toFixed(2)}% 인하 (평단 방어)${partialSuffix}`;
           dropPctEl.style.color = 'var(--green)';
         } else if (dropPct < 0) {
-          dropPctEl.innerText = `+${Math.abs(dropPct).toFixed(2)}% 인상 (불타기)`;
+          dropPctEl.innerText = `+${Math.abs(dropPct).toFixed(2)}% 인상 (불타기)${partialSuffix}`;
           dropPctEl.style.color = 'var(--gold)';
         } else {
-          dropPctEl.innerText = '0.00% (동일)';
+          dropPctEl.innerText = `0.00% (동일)${partialSuffix}`;
           dropPctEl.style.color = 'var(--text-sub)';
         }
       }
@@ -4573,7 +6487,7 @@
       newAvgKrw = effectiveBuyPrice;
       if (newAvgEl) newAvgEl.innerText = fmtKrw(newAvgKrw);
       if (dropPctEl) {
-        dropPctEl.innerText = '신규 진입 평단 생성';
+        dropPctEl.innerText = pos.status === 'no_cost' ? '기존 평단 미입력 · 추가 매수가 기준' : '신규 진입 평단 생성';
         dropPctEl.style.color = 'var(--blue)';
       }
     }
@@ -4610,7 +6524,7 @@
         verdictBadge.className = 'badge-tag gold';
       }
       if (verdictBox) {
-        verdictBox.className = 'sim-verdict caution';
+        verdictBox.className = 'sim-verdict warn';
         verdictBox.innerHTML = `ℹ️ <strong>전략 판정 [평단 상승]</strong>: 현재가 추격 매수 시 기존 평단보다 <strong>${Math.abs(dropPct).toFixed(1)}%</strong> 높아집니다. 강력한 추세 돌파가 아니라면 지지선 눌림목 체결을 권장합니다.`;
       }
     } else if (strat.total < 40) {
@@ -4619,8 +6533,8 @@
         verdictBadge.className = 'badge-tag red';
       }
       if (verdictBox) {
-        verdictBox.className = 'sim-verdict caution';
-        verdictBox.innerHTML = `⚠️ <strong>전략 판정 [분할 보수]</strong>: 단기 하방 리스크 지표가 유지 중이므로, 한 번에 전액 투입하기보다 AI 2차 타점(₩${fmtKrw(effectiveBuyPrice * 0.95)})까지 간격을 넓혀 분할 진입하세요.`;
+        verdictBox.className = 'sim-verdict warn';
+        verdictBox.innerHTML = `⚠️ <strong>전략 판정 [분할 보수]</strong>: 단기 하방 리스크 지표가 유지 중이므로, 한 번에 전액 투입하기보다 AI 2차 타점(${fmtKrw(effectiveBuyPrice * 0.95)})까지 간격을 넓혀 분할 진입하세요.`;
       }
     } else {
       if (verdictBadge) {
