@@ -2564,7 +2564,7 @@
     </div>
 
     <div id="stg-rev-box" class="pf-security-note" style="display:none;">
-      <div style="font-weight:700; color:var(--text); margin-bottom:4px;">ETH 스테이킹 평단 역산 보조 (총평가액 - 평가손익 ÷ 합계수량)</div>
+      <div style="font-weight:700; color:var(--text); margin-bottom:4px;">ETH 스테이킹 평단 역산 ((총평가액 − 평가손익) ÷ 합계 수량)</div>
       <div class="form-row">
         <div class="form-group" style="margin-bottom:4px;">
           <label><span>총 평가액 (₩)</span></label>
@@ -6149,7 +6149,7 @@
     let target = targetPref;
     if (target === 'auto') {
       if (hasStakeWord && coin === 'ETH') {
-        target = isBithumb ? 'bithumbStaking' : 'upbitStaking';
+        target = isBithumb ? 'bithumbStaking' : isUpbit ? 'upbitStaking' : '';
       } else {
         target = isBithumb ? 'bithumb' : 'upbit';
       }
@@ -6166,13 +6166,15 @@
     let pendingQty = 0;
     let avgKrw = 0;
     let evalKrw = 0;
-    let pnlKrw = 0;
+    let pnlKrw = null;
 
     // Pending / unstaking qty
-    const mPending = text.match(/(?:대기|언스테이킹)(?:\s*수량)?\s*[:：]?\s*([0-9,]+(?:\.[0-9]+)?)/i);
-    if (mPending) {
-      pendingQty = parseKoreanNumberToken(mPending[1]);
-    }
+    const stakingPending = text.match(/(?:^|[\s])스테이킹\s*대기(?:\s*수량)?\s*[:：]?\s*([0-9,]+(?:\.[0-9]+)?)/i);
+    const unstakingPending = text.match(/언스테이킹(?:\s*대기)?(?:\s*수량)?\s*[:：]?\s*([0-9,]+(?:\.[0-9]+)?)/i);
+    const mPending = text.match(/대기(?:\s*수량)?\s*[:：]?\s*([0-9,]+(?:\.[0-9]+)?)/i);
+    pendingQty = stakingPending || unstakingPending
+      ? parseKoreanNumberToken(stakingPending?.[1]) + parseKoreanNumberToken(unstakingPending?.[1])
+      : parseKoreanNumberToken(mPending?.[1]);
 
     // Staked / holding qty
     const mStakeQty = text.match(/(?:예치|스테이킹)(?:\s*수량)?\s*[:：]?\s*([0-9,]+(?:\.[0-9]+)?)/i);
@@ -6188,7 +6190,7 @@
     }
 
     // Average buy price (KRW)
-    const mAvg = text.match(/(?:매수\s*평균가|평균\s*매수가|평단가|평단)\s*[:：]?\s*([0-9,]+(?:\.[0-9]+)?(?:\s*만)?)\s*원?/i);
+    const mAvg = text.match(/(?:현재\s*평균가|매수\s*평균가|평균\s*매수가|평단가|평단)\s*[:：]?\s*([0-9,]+(?:\.[0-9]+)?(?:\s*만)?)\s*원?/i);
     if (mAvg) {
       avgKrw = Math.round(parseKoreanNumberToken(mAvg[1]));
     }
@@ -6198,9 +6200,24 @@
     if (mEval) {
       evalKrw = Math.round(parseKoreanNumberToken(mEval[1]));
     }
-    const mPnl = text.match(/(?:평가\s*손익|수익금)\s*[:：]?\s*([+-]?\s*[0-9,]+(?:\.[0-9]+)?(?:\s*만)?)\s*원?/i);
+    const mPnl = text.match(/(?:평가\s*손익|수익금)\s*[:：]?\s*([+\-−]?\s*[0-9,]+(?:\.[0-9]+)?(?:\s*만)?)\s*원?/i);
     if (mPnl) {
-      pnlKrw = Math.round(parseKoreanNumberToken(mPnl[1].replace(/\s+/g, '')));
+      pnlKrw = Math.round(parseKoreanNumberToken(mPnl[1].replace(/\s+/g, '').replace('−', '-')));
+    }
+
+    const isStaking = coin === 'ETH' && (target.endsWith('Staking') || (target === '' && hasStakeWord));
+    const ethTotal = isStaking && text.match(/총\s*스테이킹\s*수량\s*[:：]?\s*([\d,]+(?:\.\d+)?)\s*ETH\s*([\d,]+)\s*(?:KRW|원)/i);
+    const otherAssetBalance = isStaking && /(?:\b(?:BTC|SOL|XRP|ADA|DOT|ATOM|AVAX|MATIC|POL|NEAR)\b\s*[:：]?\s*\d|\d\s*\b(?:BTC|SOL|XRP|ADA|DOT|ATOM|AVAX|MATIC|POL|NEAR)\b)/i.test(text);
+    if (ethTotal) {
+      const total = parseKoreanNumberToken(ethTotal[1]);
+      const detailedStake = text.match(/(?:^|\n)\s*스테이킹\s*수량\s*[:：]?\s*([\d,]+(?:\.\d+)?)/i);
+      evalKrw = parseKoreanNumberToken(ethTotal[2]);
+      const returnAmount = text.match(/수익률\s*(?:비교\s*)?[+\-−]?\s*[\d,.]+\s*%\s*([+\-−]?\s*[\d,]+)\s*(?:KRW|원)/i);
+      if (pnlKrw === null && returnAmount) {
+        pnlKrw = parseKoreanNumberToken(returnAmount[1].replace(/\s+/g, '').replace('−', '-'));
+      }
+      if (detailedStake) qty = parseKoreanNumberToken(detailedStake[1]);
+      else if (pendingQty === 0) qty = total;
     }
 
     if (qty <= 0 && avgKrw <= 0) {
@@ -6214,7 +6231,11 @@
       coin,
       target,
       qty,
-      pendingQty: (coin === 'ETH' && (target === 'upbitStaking' || target === 'bithumbStaking')) ? pendingQty : 0,
+      pendingQty: isStaking ? pendingQty : 0,
+      isStaking,
+      allowReverse: !otherAssetBalance,
+      autoReverse: Boolean(ethTotal && !otherAssetBalance && stakingPending && unstakingPending &&
+        Math.abs(parseKoreanNumberToken(ethTotal[1]) - qty - pendingQty) < 1e-8),
       avgKrw,
       isEstimated: false,
       evalKrw,
@@ -6339,7 +6360,10 @@
         '당신은 한국 암호화폐 거래소(업비트, 빗썸) 자산/스테이킹 화면 숫자 추출기입니다.',
         '모든 이미지의 번호를 유지하고, 각 이미지에서 실제로 확인되는 BTC·ETH별 후보를 rows 배열에 넣으세요.',
         '현물 화면의 스테이킹 요약이나 중복 행, 원화잔액은 제외하세요. 모호한 거래소는 unknown으로 표시하세요.',
-        'ETH 스테이킹에서 예치 수량과 대기 수량은 겹치지 않을 때만 각각 기록하세요. 혼합 자산 화면은 hasMultipleCoins를 true로 표시하세요.',
+        'ETH 스테이킹 상세 화면에서는 활성 탭 아래의 숫자만 읽으세요. 비활성 SOL 등 탭 이름만 보이면 혼합 자산이 아닙니다. 실제로 다른 종목의 잔고 또는 합산 평가액이 함께 표시되면 hasMultipleCoins를 true로 표시하세요.',
+        'qty는 중복되지 않는 스테이킹 예치 수량, pendingQty는 그 밖의 스테이킹 대기와 언스테이킹 대기의 합입니다. 모두 0으로 표시되면 0, 확인할 수 없으면 null로 반환하세요. 누적 보상은 수량에 다시 더하지 마세요.',
+        '현재평균가, 현재 평균가, 매수평균가, 평단가로 직접 표시된 원화 단가를 avgKrw로 읽으세요. 현재 시세와 평가액을 평단으로 사용하거나 직접 역산하지 마세요.',
+        '총 스테이킹 수량 아래의 원화 금액을 evalKrw로, 수익률 아래의 원화 금액을 부호 그대로 pnlKrw로 읽으세요. 수익률 퍼센트는 평가손익이 아닙니다.', 
         '평가액과 평가손익이 모두 해당 단일 ETH의 동일 수량 범위인 경우에만 confirmedScope를 true로 표시하세요.',
         '수치가 없으면 null을 반환하세요. 원화 평가손익의 음수·0과 미인식은 구분하세요.',
         '형식: {"rows":[{"image":1,"exchange":"upbit|bithumb|unknown","coin":"BTC|ETH","isStaking":false,"qty":null,"pendingQty":null,"avgKrw":null,"evalKrw":null,"pnlKrw":null,"hasMultipleCoins":false,"confirmedScope":false,"screenSummary":"한줄요약"}]}'
@@ -6367,12 +6391,16 @@
         rawSummary: String(row.screenSummary || ''),
         coin: row.coin,
         target: ['upbit', 'bithumb'].includes(row.exchange) ? row.exchange + (row.isStaking ? 'Staking' : '') : '',
+        isStaking: row.isStaking,
         qty: row.qty,
         pendingQty: row.isStaking ? row.pendingQty : 0,
         avgKrw: row.avgKrw,
         evalKrw: row.evalKrw,
         pnlKrw: row.pnlKrw,
         allowReverse: row.isStaking && row.hasMultipleCoins === false && row.confirmedScope === true,
+        autoReverse: row.isStaking && row.hasMultipleCoins === false && row.confirmedScope === true &&
+          typeof row.pendingQty === 'number' && row.pendingQty >= 0 &&
+          typeof row.evalKrw === 'number' && typeof row.pnlKrw === 'number',
         notes: [
           ...(row.hasMultipleCoins ? ['여러 자산이 감지되었습니다. 개별 행의 수량과 평단을 확인해 주세요.'] : []),
           ...(skipped.length ? [`이미지 ${skipped.join(', ')}번을 열지 못했습니다. HEIC는 PNG·JPEG로 변환해 주세요.`] : [])
@@ -6393,6 +6421,23 @@
   }
 
   // Staging Verification Modal
+  function deriveStakingAverage(stakedQty, pendingQty, evalKrw, pnlKrw) {
+    const totalQty = stakedQty + pendingQty;
+    if (!(totalQty > 0 && evalKrw > 0 && Number.isFinite(pnlKrw))) return null;
+    const avgKrw = Math.round((evalKrw - pnlKrw) / totalQty);
+    return Number.isFinite(avgKrw) && avgKrw > 0 ? avgKrw : null;
+  }
+
+  function stagingStakingAverage() {
+    const pnlInput = document.getElementById('stg-rev-pnl').value.trim();
+    return deriveStakingAverage(
+      safePosNum(document.getElementById('stg-qty').value),
+      safePosNum(document.getElementById('stg-pending').value),
+      safePosNum(document.getElementById('stg-rev-eval').value),
+      pnlInput === '' ? null : Number(pnlInput)
+    );
+  }
+
   function openStagingModal(data) {
     state.stagingData = {
       sourceType: data.sourceType || 'text',
@@ -6400,7 +6445,7 @@
       rawSummary: data.rawSummary || '',
       coin: data.coin === 'ETH' ? 'ETH' : 'BTC',
       target: data.target ?? 'upbit',
-      allowReverse: data.sourceType !== 'vision' || data.allowReverse === true,
+      allowReverse: data.allowReverse !== false,
       qty: safePosNum(data.qty),
       pendingQty: safePosNum(data.pendingQty),
       avgKrw: Math.round(safePosNum(data.avgKrw)),
@@ -6411,6 +6456,15 @@
     };
 
     const st = state.stagingData;
+    if (st.coin === 'ETH' && data.isStaking && st.allowReverse && data.autoReverse && st.avgKrw === 0) {
+      const estimate = deriveStakingAverage(st.qty, st.pendingQty, st.evalKrw, st.pnlKrw);
+      if (estimate !== null) {
+        st.avgKrw = estimate;
+        st.isEstimated = true;
+        st.notes.push('평가액과 평가손익으로 역산한 평단을 채웠습니다. 수량과 원화 금액을 확인 후 저장해 주세요.');
+      }
+    }
+    if (data.isStaking && !st.target) st.notes.push('거래소의 스테이킹 항목을 선택해 주세요.');
     const titleEl = document.getElementById('stg-modal-title');
     const srcBadge = document.getElementById('stg-source-badge');
     const rawBox = document.getElementById('stg-raw-box');
@@ -6510,7 +6564,7 @@
         badge.innerText = '보상 포함 추정치';
         badge.className = 'badge-tag gold';
       } else {
-        badge.innerText = '직접 확인됨';
+        badge.innerText = '표시값 또는 직접 입력';
         badge.className = 'badge-tag green';
       }
     }
@@ -6546,29 +6600,11 @@
       return;
     }
 
-    const stakedQty = safePosNum(document.getElementById('stg-qty')?.value);
-    const pendingQty = safePosNum(document.getElementById('stg-pending')?.value);
-    const totalQty = stakedQty + pendingQty;
-    const evalKrw = safePosNum(document.getElementById('stg-rev-eval')?.value);
-    const pnlInput = document.getElementById('stg-rev-pnl').value.trim();
-    const pnlKrw = Number(pnlInput);
-    if (pnlInput === '' || !Number.isFinite(pnlKrw)) {
-      showToast('평가손익을 입력해 주세요. 실제 손익이 0원인 경우 0을 입력하면 됩니다');
+    const estAvg = stagingStakingAverage();
+    if (estAvg === null) {
+      showToast('수량과 평가액을 입력하고 평가손익의 금액·부호를 확인해 주세요. 손익이 없으면 0을 입력하세요');
       return;
     }
-
-    if (totalQty <= 0 || evalKrw <= 0) {
-      showToast('예치·대기 합계 수량과 총 평가액(₩)을 먼저 입력해 주세요');
-      return;
-    }
-
-    const costBasis = evalKrw - pnlKrw;
-    if (costBasis <= 0) {
-      showToast('역산된 매수원금이 0원 이하입니다. 평가액과 평가손익 부호(+/-)를 다시 확인해 주세요');
-      return;
-    }
-
-    const estAvg = Math.round(costBasis / totalQty);
     const avgInp = document.getElementById('stg-avg');
     if (avgInp) avgInp.value = estAvg;
 
@@ -6597,6 +6633,10 @@
     }
     const original = state.stagingData;
     const isEstimated = Boolean(original?.isEstimated && avgKrw > 0 && avgKrw === original.avgKrw);
+    if (isEstimated && (coin !== 'ETH' || !isStaking || stagingStakingAverage() !== avgKrw)) {
+      showToast('수정한 수량·평가액·손익으로 평단을 다시 계산하거나 직접 입력해 주세요');
+      return;
+    }
     const change = isStaking ? { stakedQty: qty, pendingQty, avgKrw, isEstimated } : { qty, avgKrw };
     const remainder = state.visionQueue.slice();
     if (saveImmediately) {
