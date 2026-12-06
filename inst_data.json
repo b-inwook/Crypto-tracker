@@ -15,7 +15,7 @@
   "ethEtfFlowM": null,
   "etfDate": null,
   "etfNote": "검증된 일별 ETF 거래일 자료 미지원",
-  "updatedAt": "2026-12-06T22:54:04.819879+00:00",
+  "updatedAt": "2026-12-06T22:58:42.976392+00:00",
   "etfStatus": "unsupported",
   "network": {
     "btcMining": {
@@ -1164,7 +1164,7 @@
       }
     },
     "source": "https://www.validatorqueue.com/",
-    "collectedAt": "2026-12-06T22:54:03.857881+00:00"
+    "collectedAt": "2026-12-06T22:58:42.668131+00:00"
   },
   "fundingHistory": {
     "BTC": {
@@ -1172,7 +1172,7 @@
       "percent": -0.002398,
       "intervalHours": 8.0,
       "change24h": -0.008972,
-      "status": "ok",
+      "status": "error",
       "source": "https://fapi.binance.com/fapi/v1/fundingRate?symbol=BTCUSDT&limit=40"
     },
     "ETH": {
@@ -1180,7 +1180,7 @@
       "percent": 0.000519,
       "intervalHours": 8.0,
       "change24h": 0.0008900000000000001,
-      "status": "ok",
+      "status": "error",
       "source": "https://fapi.binance.com/fapi/v1/fundingRate?symbol=ETHUSDT&limit=40"
     }
   }
