@@ -151,7 +151,7 @@ def event_key(title):
     """Only group cross-language stories with a shared, identifiable subject."""
     title = title.casefold()
     if re.search(r"claude|클로드|anthropic|앤트로픽|앤스로픽", title) and re.search(TOPICS["보안"], title, re.I):
-        return "ai-cryptography"
+        return ""  # A shared technology or company does not identify an incident.
     if re.search(r"strategy|mstr|세일러|saylor|스트래티지|비트마인|bitmine", title) and re.search(r"매입|매수|acquir|purchas|buys?|buying", title):
         institution = "bitmine" if re.search(r"bitmine|비트마인", title) else "strategy"
         amounts = re.findall(r"(\d[\d,]*)\s*(?:btc|eth|비트코인|이더리움)\b", title)
@@ -194,8 +194,16 @@ def update(previous, results, now):
             if item["publishedAt"] > now:
                 continue
             old = items.get(item["id"])
-            modified = old and (old["title"] != item["title"] or
-                                (item["kind"] == "notice" and item["modifiedAt"] > old["modifiedAt"]))
+            modified = old and item["kind"] == "notice" and item["modifiedAt"] > old["modifiedAt"]
+            topic = item.get("topic", "")
+            item["primaryClass"] = ("거래소 운영 공지" if item["kind"] == "notice" else
+                                    "구조적 리스크" if topic == "보안" else
+                                    "거시경제" if topic == "거시·규제" else
+                                    "호재" if re.search(r"approval|승인|순유입", item["title"], re.I) else
+                                    "악재" if re.search(r"outflow|순유출|손실", item["title"], re.I) else
+                                    "중립" if topic != "시장" else "미분류")
+            item["sourceRole"] = "공식 원문" if item["kind"] in ("primary","notice") else "언론 보도"
+            item["occurredAt"] = old.get("occurredAt") if old else None
             if old:
                 item.update({key: old[key] for key in ("firstSeenAt", "eventId") if key in old})
             item.setdefault("firstSeenAt", now)
