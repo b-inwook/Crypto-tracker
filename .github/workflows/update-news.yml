@@ -1,4 +1,4 @@
-name: Update News and Publish Pages
+name: Update Market News
 
 on:
   schedule:
@@ -12,7 +12,7 @@ on:
       - .github/workflows/update-news.yml
 
 concurrency:
-  group: crypto-tracker-pages
+  group: crypto-tracker-news
   cancel-in-progress: false
 
 jobs:
@@ -39,28 +39,3 @@ jobs:
             done
             exit 1
           fi
-
-  publish:
-    needs: collect
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-      - uses: actions/configure-pages@v5
-      - name: Stage public files
-        run: |
-          mkdir site
-          cp index.html inst_data.json market_news.json site/
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-      - uses: actions/deploy-pages@v4
-        id: deployment

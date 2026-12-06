@@ -7560,9 +7560,8 @@ ${topHeadlines}`
   const DASHBOARD_HOUR = 3600000;
   const DASHBOARD_VISIT_KEY = 'cp_market_news_visit_v1';
   const DASHBOARD_CACHE_KEY = 'cp_market_news_snapshot_v1';
-  const NEWS_SNAPSHOT_URL = location.protocol === 'file:'
-    ? 'https://b-inwook.github.io/Crypto-tracker/market_news.json'
-    : './market_news.json';
+  // Scheduled bot commits update the branch even when the branch-based Pages build has not run.
+  const NEWS_SNAPSHOT_URL = 'https://raw.githubusercontent.com/b-inwook/Crypto-tracker/main/market_news.json';
   const dashboard = {
     data: null,
     previousVisit: 0,
@@ -7774,8 +7773,13 @@ ${topHeadlines}`
     if (dashboard.loading) return;
     dashboard.loading = true;
     try {
-      const incoming = await fetchData(NEWS_SNAPSHOT_URL + '?t=' + Math.floor(Date.now() / 60000));
-      const data = readableNewsSnapshot(incoming);
+      const cacheBuster = '?t=' + Math.floor(Date.now() / 60000);
+      let data;
+      try {
+        data = readableNewsSnapshot(await fetchData(NEWS_SNAPSHOT_URL + cacheBuster));
+      } catch (error) {
+        data = readableNewsSnapshot(await fetchData('./market_news.json' + cacheBuster));
+      }
       if (!dashboard.data || data.attemptAt >= dashboard.data.attemptAt) {
         dashboard.data = data;
         try { localStorage.setItem(DASHBOARD_CACHE_KEY, JSON.stringify(data)); } catch (error) {}
