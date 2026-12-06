@@ -1611,6 +1611,55 @@
       gap: 7px;
       margin-top: 9px;
     }
+      h1, h2 { color: var(--text); }
+    .tab-section h1 { margin: 0 0 10px; font-size: 23px; line-height: 1.25; }
+    .tab-section h2 { margin: 0; font-size: 17px; line-height: 1.35; }
+    .dashboard-layout { display: grid; align-items: start; gap: 0 14px; grid-template-columns: minmax(0, 1fr); }
+    .dashboard-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; }
+    .dashboard-heading h1 { margin: 0; }
+    .dashboard-assets, .dashboard-row, .dashboard-link, .dashboard-alert {
+      font: inherit; cursor: pointer; text-align: left; color: var(--text);
+    }
+    .dashboard-assets {
+      width: 100%; min-height: 44px; border: 1px solid var(--border); background: transparent;
+      border-radius: 9px; padding: 7px 10px; margin: 0 0 5px; font-size: 13px;
+    }
+    .dashboard-link {
+      color: var(--blue); border: 0; background: none; min-height: 44px;
+      padding: 6px 2px; font-size: 13px; font-weight: 700;
+    }
+    .dashboard-meta { color: var(--text-sub); font-size: 12px; line-height: 1.5; margin: 0 0 8px; }
+    .dashboard-alert {
+      width: 100%; min-height: 44px; margin: 0 0 10px; padding: 9px 12px; border-radius: 9px;
+      border: 1px solid var(--gold); background: var(--surface); font-size: 13px; font-weight: 700;
+    }
+    .dashboard-row {
+      width: 100%; border: 0; border-top: 1px solid var(--border); background: none;
+      min-height: 44px; display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; padding: 7px 0; font-size: 13px;
+    }
+    .dashboard-event { border-top: 1px solid var(--border); padding: 2px 0; }
+    .dashboard-event summary, .dashboard-disclosure > summary {
+      min-height: 44px; cursor: pointer; padding: 9px 2px; line-height: 1.4;
+    }
+    .dashboard-event summary strong { font-size: 14px; overflow-wrap: anywhere; }
+    .dashboard-event summary span { display: block; margin: 3px 0 0; }
+    .dashboard-event ul { margin: 0 0 10px; padding-inline-start: 20px; }
+    .dashboard-event li { margin: 8px 0; font-size: 13px; overflow-wrap: anywhere; }
+    .dashboard-event a, .dashboard-resources a { color: var(--text); text-underline-offset: 3px; }
+    .dashboard-filters, .dashboard-resources { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
+    .dashboard-resources { font-size: 12px; }
+    .dashboard-filters label { font-size: 12px; color: var(--text-sub); }
+    .dashboard-filters select {
+      font: inherit; min-height: 39px; color: var(--text); border: 1px solid var(--border);
+      background: var(--surface); border-radius: 8px; padding: 5px 8px;
+    }
+    .dashboard-disclosure > summary { font-size: 14px; font-weight: 700; }
+    #sim-allocation { margin: 10px 0; white-space: pre-line; }
+    @media (min-width: 780px) {
+      .dashboard-layout { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+    }
+
   </style>
 </head>
 <body>
@@ -1643,6 +1692,48 @@
     </div>
   </header>
 
+  <!-- =====================================================
+       TAB 1: PRO CHART & FEAR/GREED
+       ===================================================== -->
+
+  <section class="tab-section active" id="tab-home" aria-label="홈">
+    <div id="home-alert" hidden></div>
+    <div class="dashboard-layout">
+      <div class="card dashboard-stories">
+        <h1>홈</h1>
+        <button type="button" class="dashboard-assets" id="home-assets" onclick="switchTab('position')">내 자산 보기</button>
+        <div class="dashboard-heading">
+          <h2 id="home-news-heading">지난 방문 이후</h2>
+          <button type="button" class="dashboard-link" onclick="switchTab('news')">전체 뉴스 ›</button>
+        </div>
+        <p class="dashboard-meta" id="home-news-status" role="status">뉴스 수집 자료를 불러오는 중</p>
+        <div id="home-news-list"></div>
+      </div>
+      <div class="card dashboard-quotes">
+        <h2>차트</h2>
+        <button type="button" class="dashboard-row" onclick="openDashboardChart('BTC')"><strong>비트코인</strong><span id="home-quote-BTC">시세 수신 대기</span><span aria-hidden="true">›</span></button>
+        <button type="button" class="dashboard-row" onclick="openDashboardChart('ETH')"><strong>이더리움</strong><span id="home-quote-ETH">시세 수신 대기</span><span aria-hidden="true">›</span></button>
+      </div>
+    </div>
+  </section>
+  <section class="tab-section" id="tab-news" aria-label="뉴스">
+    <div class="card">
+      <h1>뉴스</h1>
+      <div class="dashboard-filters">
+        <label>기간 <select id="dashboard-period" onchange="renderDashboardNews()"><option value="new">지난 방문 이후</option><option value="24">최근 24시간</option><option value="336">최근 14일</option></select></label>
+        <label>대상 <select id="dashboard-filter" onchange="renderDashboardNews()"><option value="all">전체</option><option value="BTC">BTC</option><option value="ETH">ETH</option><option value="COMMON">시장 공통</option><option value="notice">거래소 공지</option></select></label>
+      </div>
+      <div class="dashboard-meta" id="dashboard-coverage" aria-live="polite"></div>
+      <div class="dashboard-resources">
+        <a href="https://upbit.com/service_center/notice" target="_blank" rel="noopener">업비트 공지 ↗</a>
+        <a href="https://datalab.upbit.com/assets/BTC/news" target="_blank" rel="noopener">업비트 데이터랩 ↗</a>
+      </div>
+      <div id="dashboard-news-list"></div>
+      <button type="button" class="dashboard-link" id="dashboard-more" onclick="dashboard.limit += 30; renderDashboardNews(false)" hidden>뉴스 더 보기</button>
+    </div>
+  </section>
+  <section class="tab-section" id="tab-chart">
+    <button type="button" class="dashboard-link" onclick="switchTab(dashboard.chartFrom)">‹ 돌아가기</button>
   <!-- Live Dual-Currency Ticker Card (Clean Primary + Collapsible Secondary) -->
   <section class="card card-hero">
     <div class="ticker-main-row">
@@ -1698,10 +1789,7 @@
     </div>
   </section>
 
-  <!-- =====================================================
-       TAB 1: PRO CHART & FEAR/GREED
-       ===================================================== -->
-  <section class="tab-section active" id="tab-chart">
+
     <div class="card">
       <div class="chart-toolbar">
         <div class="tf-group">
@@ -1765,8 +1853,190 @@
   <!-- =====================================================
        TAB 2: INTELLIGENCE (ACCORDION RESTRUCTURED)
        ===================================================== -->
-  <section class="tab-section" id="tab-intel">
-    <!-- 1. US Spot ETF Net Flow Accordion -->
+  <!-- =====================================================
+       TAB 3: AI MULTI-HORIZON DCA STRATEGY (v6.0)
+       ===================================================== -->
+  <section class="tab-section" id="tab-strategy">
+    <div class="dashboard-heading"><h1>전략</h1><button type="button" class="dashboard-link" onclick="openDashboardChart(state.asset)">상세 차트 ›</button></div>
+    <!-- 1. Comprehensive Multi-Horizon Overview & Seed Allocation -->
+    <div class="card card-hero">
+      <div class="card-header">
+        <div class="card-title">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path></svg>
+          <span id="strat-detail-title">BTC 멀티 호라이즌 AI 추매전략</span>
+          <button type="button" class="help-btn" onclick="openHelp('multi_horizon')">?</button>
+        </div>
+        <span class="badge-tag green" id="strat-alloc-pill">비중 계산중</span>
+      </div>
+
+      <p id="strategy-data-status" style="font-size:12px;color:var(--text-sub);"></p>
+
+      <!-- 3-Horizon Mini Score Cards -->
+      <div class="horizon-overview-grid">
+        <div class="hz-mini-card" id="mini-hz-short" onclick="selectHorizonSession('short')">
+          <span class="hz-mini-lbl">⚡ 단기 스윙</span>
+          <span class="hz-mini-sub">1일 ~ 1주</span>
+          <div class="hz-mini-score" id="mini-short-score">--</div>
+          <span class="hz-mini-tag badge-tag" id="mini-short-tag">분석중</span>
+        </div>
+        <div class="hz-mini-card" id="mini-hz-mid" onclick="selectHorizonSession('mid')">
+          <span class="hz-mini-lbl">📈 중기 추세</span>
+          <span class="hz-mini-sub">2주 ~ 2개월</span>
+          <div class="hz-mini-score" id="mini-mid-score">--</div>
+          <span class="hz-mini-tag badge-tag" id="mini-mid-tag">분석중</span>
+        </div>
+        <div class="hz-mini-card" id="mini-hz-long" onclick="selectHorizonSession('long')">
+          <span class="hz-mini-lbl">🏛️ 장기 적립</span>
+          <span class="hz-mini-sub">3개월 ~ 반감기</span>
+          <div class="hz-mini-score" id="mini-long-score">--</div>
+          <span class="hz-mini-tag badge-tag" id="mini-long-tag">분석중</span>
+        </div>
+      </div>
+
+      <!-- Comprehensive Gauge & Headline -->
+      <div class="dca-hero">
+        <div class="gauge-box">
+          <svg viewBox="0 0 80 80">
+            <circle class="gauge-bg" cx="40" cy="40" r="34"></circle>
+            <circle class="gauge-fg" id="dca-gauge-circle" cx="40" cy="40" r="34"></circle>
+          </svg>
+          <div class="gauge-center">
+            <span class="gauge-num" id="strat-hero-score">--</span>
+            <span class="gauge-unit">종합 / 100</span>
+          </div>
+        </div>
+        <div class="dca-summary">
+          <span class="badge-tag green" id="strat-tier-badge">등급 --</span>
+          <div class="dca-headline" id="strat-hero-grade">시계열별 매수 매력도 분석 중...</div>
+          <div class="dca-action" id="strat-action-short">단기·중기·장기 지표를 통합 연산하고 있습니다.</div>
+        </div>
+      </div>
+
+      <!-- Recommended Seed Allocation Matrix -->
+      <div class="seed-alloc-box">
+        <div class="seed-alloc-head">
+          <span>가용 현금 권장 시드 배분</span>
+          <span style="color:var(--gold);" id="seed-total-deploy">총 투입 0%</span>
+        </div>
+        <div class="seed-bar">
+          <div class="seed-seg-short" id="seg-short" style="width:0%;"></div>
+          <div class="seed-seg-mid" id="seg-mid" style="width:0%;"></div>
+          <div class="seed-seg-long" id="seg-long" style="width:0%;"></div>
+          <div class="seed-seg-cash" id="seg-cash" style="width:100%;"></div>
+        </div>
+        <div class="seed-legend" id="seed-legend-list"></div>
+      </div>
+
+      <!-- My Average Price Linked Averaging-Down (물타기) Insight -->
+      <div class="avgdown-box" id="avgdown-insight-box" style="display:none;"></div>
+    </div>
+
+    <!-- DCA & Additional Buy Simulator Card -->
+    <div class="card card-hero">
+      <div class="card-header">
+        <div class="card-title">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+          <span id="sim-card-title">BTC 분할매수(물타기) 시뮬레이터</span>
+          <button type="button" class="help-btn" onclick="openHelp('dca_sim')">?</button>
+        </div>
+        <span class="badge-tag gold" id="sim-verdict-badge">실시간 시뮬레이션</span>
+      </div>
+
+      <div class="form-group">
+        <label>
+          <span>추가 매수할 금액 (원화 ₩)</span>
+          <span style="color:var(--gold);">가용 시드 투입</span>
+        </label>
+        <input type="number" id="input-sim-add-krw" placeholder="예: 1000000 (100만원)" step="10000" oninput="runDcaSimulation()" />
+        <div class="sim-quick-btns">
+          <button type="button" class="sim-qbtn" onclick="addSimAmount(100000)">+10만</button>
+          <button type="button" class="sim-qbtn" onclick="addSimAmount(500000)">+50만</button>
+          <button type="button" class="sim-qbtn" onclick="addSimAmount(1000000)">+100만</button>
+          <button type="button" class="sim-qbtn" onclick="addSimAmount(5000000)">+500만</button>
+          <button type="button" class="sim-qbtn" onclick="resetSimAmount()">초기화</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>
+          <span>매수 예정 단가 (원화 ₩)</span>
+          <span style="color:var(--text-sub);">AI 타점 빠른선택</span>
+        </label>
+        <input type="number" id="input-sim-price-krw" placeholder="매수 가격 입력" step="1000" oninput="runDcaSimulation()" />
+        <div class="sim-quick-btns">
+          <button type="button" class="sim-qbtn" onclick="setSimPriceTarget('current')">현재가 적용</button>
+          <button type="button" class="sim-qbtn" onclick="setSimPriceTarget('t1')">AI 1차 타점</button>
+          <button type="button" class="sim-qbtn" onclick="setSimPriceTarget('t2')">AI 2차 타점</button>
+        </div>
+      </div>
+
+      <!-- Simulation Output Box -->
+      <div class="sim-res-box">
+        <div class="kv-row" style="padding-top:0;">
+          <span class="kv-lbl">추가 매수 예상 수량</span>
+          <span class="kv-val" id="sim-add-qty">0.0000</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-lbl">매수 후 신규 평단가</span>
+          <span class="kv-val" id="sim-new-avg">₩--</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-lbl">기존 평단 대비 인하율</span>
+          <span class="kv-val" style="color:var(--green);" id="sim-drop-pct">--</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-lbl">신규 손익분기 필요 상승폭</span>
+          <span class="kv-val" id="sim-breakeven-pct">--</span>
+        </div>
+        <div id="sim-allocation" class="dashboard-meta" aria-live="polite"></div>
+      <div class="sim-verdict good" id="sim-verdict-box">
+          금액과 단가를 입력하면 실시간 물타기 진단과 전략 판정이 표시됩니다.
+        </div>
+      </div>
+
+      <!-- Target Profit Table -->
+      <div style="margin-top:10px;">
+        <span style="font-size:11.5px; font-weight:700; color:var(--text-sub); display:block; margin-bottom:4px;">🎯 매수 후 목표 수익률별 매도가 역산</span>
+        <table class="target-return-table">
+          <thead>
+            <tr>
+              <th>목표</th>
+              <th>매도 단가 (원화)</th>
+              <th>현재가 대비 필요 상승</th>
+            </tr>
+          </thead>
+          <tbody id="sim-target-rows">
+            <tr><td>+5% 익절</td><td id="tr-5-price">--</td><td id="tr-5-dist">--</td></tr>
+            <tr><td>+10% 익절</td><td id="tr-10-price">--</td><td id="tr-10-dist">--</td></tr>
+            <tr><td>+20% 익절</td><td id="tr-20-price">--</td><td id="tr-20-dist">--</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 2. Session Switcher Bar: 종합 | 단기 | 중기 | 장기 -->
+    <div class="horizon-tabs">
+      <button type="button" class="hz-tab-btn active" data-hz="all" onclick="selectHorizonSession('all')">종합 비교</button>
+      <button type="button" class="hz-tab-btn" data-hz="short" onclick="selectHorizonSession('short')">단기 (1주)</button>
+      <button type="button" class="hz-tab-btn" data-hz="mid" onclick="selectHorizonSession('mid')">중기 (2달)</button>
+      <button type="button" class="hz-tab-btn" data-hz="long" onclick="selectHorizonSession('long')">장기 (사이클)</button>
+    </div>
+
+    <!-- 3. Dynamic Session Detail Panel -->
+    <div id="session-detail-container"></div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">전략 성과 기록</div></div>
+      <p id="signal-history-summary" style="font-size:12px;color:var(--text-sub);"></p>
+      <p style="font-size:12px;color:var(--text-sub);">종목별 하루 첫 유효 신호를 기기에 저장합니다. 각 기록은 다음 1시간봉 시작부터 24시간 동안 비교합니다. 동일 예산 10만원, 매수 수수료 0.05%, 지정가 도달 시 모의 체결 기준입니다.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="badge-tag" id="btn-evaluate-signals" onclick="evaluateRecordedSignals()">업비트 기록으로 성과 갱신</button>
+        <button type="button" class="badge-tag" onclick="exportSignalHistory()">JSON 내보내기</button>
+      </div>
+    </div>
+
+    <details class="card dashboard-disclosure">
+      <summary>시장 지표 및 자료 수정</summary>
     <div class="card card-accordion open" id="acc-etf">
       <div class="acc-header" onclick="toggleAccordion('etf')">
         <div class="acc-title-wrap">
@@ -1880,138 +2150,92 @@
       </div>
     </div>
 
-    <!-- 5. 1st-Tier News Monitor Accordion -->
-    <div class="card card-accordion open" id="acc-news">
-      <div class="acc-header" onclick="toggleAccordion('news')">
-        <div class="acc-title-wrap">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path><path d="M18 14h-8"></path><path d="M15 18h-5"></path><path d="M10 6h8v4h-8V6Z"></path></svg>
-          <span id="news-card-title">BTC 1군 매체 뉴스 모니터</span>
-        </div>
-        <div class="acc-right">
-          <span class="badge-tag" id="news-tr-status">번역 대기</span>
-          <svg class="acc-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
-        </div>
-      </div>
-      <div class="acc-body">
-        <!-- 3 Essential Filters: 속보(8h), 24시간, 일주일(7d) -->
-        <div class="news-filters">
-          <button type="button" class="news-win-btn active" data-win="live" onclick="setNewsWindow('live')">속보 (8h)</button>
-          <button type="button" class="news-win-btn" data-win="24h" onclick="setNewsWindow('24h')">24시간</button>
-          <button type="button" class="news-win-btn" data-win="7d" onclick="setNewsWindow('7d')">일주일 (7d)</button>
-        </div>
-
-        <div class="news-sent-bar" id="news-sentiment-bar" style="display:none;">
-          <span id="news-total-label">핵심 기사 0건</span>
-          <div id="news-count-pills" style="display:flex; gap:4px;"></div>
-        </div>
-
-        <div id="news-list"></div>
-
-        <div class="briefing-box" id="period-briefing-panel" style="display:none;">
-          <div class="briefing-title" id="briefing-panel-title">기간별 핵심 이슈 요약</div>
-          <div id="briefing-list"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- =====================================================
-       TAB 3: AI MULTI-HORIZON DCA STRATEGY (v6.0)
-       ===================================================== -->
-  <section class="tab-section" id="tab-strategy">
-    <!-- 1. Comprehensive Multi-Horizon Overview & Seed Allocation -->
-    <div class="card card-hero">
+    <!-- Institutional & ETF Manual Calibration -->
+    <div class="card">
       <div class="card-header">
         <div class="card-title">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path></svg>
-          <span id="strat-detail-title">BTC 멀티 호라이즌 AI 추매전략</span>
-          <button type="button" class="help-btn" onclick="openHelp('multi_horizon')">?</button>
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+          <span id="inst-edit-title">Strategy (MSTR) & ETF 수급 보정</span>
         </div>
-        <span class="badge-tag green" id="strat-alloc-pill">비중 계산중</span>
+        <span class="badge-tag">선택 사항</span>
       </div>
 
-      <p id="strategy-data-status" style="font-size:12px;color:var(--text-sub);"></p>
-
-      <!-- 3-Horizon Mini Score Cards -->
-      <div class="horizon-overview-grid">
-        <div class="hz-mini-card" id="mini-hz-short" onclick="selectHorizonSession('short')">
-          <span class="hz-mini-lbl">⚡ 단기 스윙</span>
-          <span class="hz-mini-sub">1일 ~ 1주</span>
-          <div class="hz-mini-score" id="mini-short-score">--</div>
-          <span class="hz-mini-tag badge-tag" id="mini-short-tag">분석중</span>
+      <div id="inst-form-BTC">
+        <div class="form-row">
+          <div class="form-group"><label><span>MSTR 보유량 (BTC)</span></label><input type="number" id="input-mstr-btc" step="1" /></div>
+          <div class="form-group"><label><span>MSTR 평단가 ($)</span></label><input type="number" id="input-mstr-avg" step="1" /></div>
         </div>
-        <div class="hz-mini-card" id="mini-hz-mid" onclick="selectHorizonSession('mid')">
-          <span class="hz-mini-lbl">📈 중기 추세</span>
-          <span class="hz-mini-sub">2주 ~ 2개월</span>
-          <div class="hz-mini-score" id="mini-mid-score">--</div>
-          <span class="hz-mini-tag badge-tag" id="mini-mid-tag">분석중</span>
+        <div class="form-row">
+          <div class="form-group"><label><span>MSTR 총부채 ($B)</span></label><input type="number" id="input-mstr-debt" step="0.01" /></div>
+          <div class="form-group"><label><span>MSTR 현금유보 ($B)</span></label><input type="number" id="input-mstr-cash" step="0.01" /></div>
         </div>
-        <div class="hz-mini-card" id="mini-hz-long" onclick="selectHorizonSession('long')">
-          <span class="hz-mini-lbl">🏛️ 장기 적립</span>
-          <span class="hz-mini-sub">3개월 ~ 반감기</span>
-          <div class="hz-mini-score" id="mini-long-score">--</div>
-          <span class="hz-mini-tag badge-tag" id="mini-long-tag">분석중</span>
-        </div>
+        <div class="form-group"><label><span>BTC 현물 ETF 일간 순유입 ($M)</span></label><input type="number" id="input-etf-btc" step="0.1" /></div>
+        <div class="form-group"><label for="input-etf-date-btc"><span>ETF 수급 기준일</span></label><input type="date" id="input-etf-date-btc" /></div>
+        <div class="form-group"><label for="input-filing-date-btc"><span>기관 자료 기준일</span></label><input type="date" id="input-filing-date-btc" /></div>
       </div>
 
-      <!-- Comprehensive Gauge & Headline -->
-      <div class="dca-hero">
-        <div class="gauge-box">
-          <svg viewBox="0 0 80 80">
-            <circle class="gauge-bg" cx="40" cy="40" r="34"></circle>
-            <circle class="gauge-fg" id="dca-gauge-circle" cx="40" cy="40" r="34"></circle>
-          </svg>
-          <div class="gauge-center">
-            <span class="gauge-num" id="strat-hero-score">--</span>
-            <span class="gauge-unit">종합 / 100</span>
+      <div id="inst-form-ETH" style="display:none;">
+        <div class="form-row">
+          <div class="form-group"><label><span>BMNR 보유량 (ETH)</span></label><input type="number" id="input-bmnr-eth" step="1" /></div>
+          <div class="form-group"><label><span>BMNR 평단가 ($)</span></label><input type="number" id="input-bmnr-avg" step="1" /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label><span>BMNR 총부채 ($B)</span></label><input type="number" id="input-bmnr-debt" step="0.01" /></div>
+          <div class="form-group"><label><span>BMNR 현금유보 ($B)</span></label><input type="number" id="input-bmnr-cash" step="0.01" /></div>
+        </div>
+        <div class="form-group"><label><span>ETH 현물 ETF 일간 순유입 ($M)</span></label><input type="number" id="input-etf-eth" step="0.1" /></div>
+        <div class="form-group"><label for="input-etf-date-eth"><span>ETF 수급 기준일</span></label><input type="date" id="input-etf-date-eth" /></div>
+        <div class="form-group"><label for="input-filing-date-eth"><span>기관 자료 기준일</span></label><input type="date" id="input-filing-date-eth" /></div>
+      </div>
+
+      <button type="button" class="btn-primary" onclick="saveManualInstData()">기관·ETF 수급 데이터 반영</button>
+      <button type="button" class="btn-secondary" onclick="resetToAutoInstData()">GitHub Actions 자동 공시 동기화 복원</button>
+    </div>
+    </details>
+    <details class="card dashboard-disclosure">
+      <summary>알림 설정</summary>
+    <!-- Target Price & RSI Alert Card (Supports KRW & USD) -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+          <span id="alert-card-title">BTC 매수 목표가 · RSI 알림</span>
+          <button type="button" class="help-btn" onclick="openHelp('target_alert')">?</button>
+        </div>
+        <span class="badge-tag gold" id="alert-status-tag">대기중</span>
+      </div>
+      <div id="alert-group-BTC">
+        <div class="form-row">
+          <div class="form-group">
+            <label><span>목표 매수가 (원화 ₩)</span></label>
+            <input type="number" id="input-target-krw-btc" placeholder="예: 115000000" step="any" oninput="onTargetKrwInput('BTC')" />
+          </div>
+          <div class="form-group">
+            <label><span>목표 매수가 (달러 $)</span></label>
+            <input type="number" id="input-target-btc" placeholder="자동 환산" step="any" oninput="onTargetUsdInput('BTC')" />
           </div>
         </div>
-        <div class="dca-summary">
-          <span class="badge-tag green" id="strat-tier-badge">등급 --</span>
-          <div class="dca-headline" id="strat-hero-grade">시계열별 매수 매력도 분석 중...</div>
-          <div class="dca-action" id="strat-action-short">단기·중기·장기 지표를 통합 연산하고 있습니다.</div>
+      </div>
+      <div id="alert-group-ETH" style="display:none;">
+        <div class="form-row">
+          <div class="form-group">
+            <label><span>목표 매수가 (원화 ₩)</span></label>
+            <input type="number" id="input-target-krw-eth" placeholder="예: 3100000" step="any" oninput="onTargetKrwInput('ETH')" />
+          </div>
+          <div class="form-group">
+            <label><span>목표 매수가 (달러 $)</span></label>
+            <input type="number" id="input-target-eth" placeholder="자동 환산" step="any" oninput="onTargetUsdInput('ETH')" />
+          </div>
         </div>
       </div>
-
-      <!-- Recommended Seed Allocation Matrix -->
-      <div class="seed-alloc-box">
-        <div class="seed-alloc-head">
-          <span>가용 현금 권장 시드 배분</span>
-          <span style="color:var(--gold);" id="seed-total-deploy">총 투입 0%</span>
-        </div>
-        <div class="seed-bar">
-          <div class="seed-seg-short" id="seg-short" style="width:0%;"></div>
-          <div class="seed-seg-mid" id="seg-mid" style="width:0%;"></div>
-          <div class="seed-seg-long" id="seg-long" style="width:0%;"></div>
-          <div class="seed-seg-cash" id="seg-cash" style="width:100%;"></div>
-        </div>
-        <div class="seed-legend" id="seed-legend-list"></div>
-      </div>
-
-      <!-- My Average Price Linked Averaging-Down (물타기) Insight -->
-      <div class="avgdown-box" id="avgdown-insight-box" style="display:none;"></div>
+      <label class="checkbox-row">
+        <input type="checkbox" id="chk-rsi-alert" checked />
+        <span>일봉 RSI 과매도(30 이하) / 과열(75 이상) 자동 배너 알림</span>
+      </label>
+      <button type="button" class="btn-primary" onclick="saveAlertSettings()">알림 기준 저장 및 즉시 점검</button>
     </div>
 
-    <!-- 2. Session Switcher Bar: 종합 | 단기 | 중기 | 장기 -->
-    <div class="horizon-tabs">
-      <button type="button" class="hz-tab-btn active" data-hz="all" onclick="selectHorizonSession('all')">종합 비교</button>
-      <button type="button" class="hz-tab-btn" data-hz="short" onclick="selectHorizonSession('short')">단기 (1주)</button>
-      <button type="button" class="hz-tab-btn" data-hz="mid" onclick="selectHorizonSession('mid')">중기 (2달)</button>
-      <button type="button" class="hz-tab-btn" data-hz="long" onclick="selectHorizonSession('long')">장기 (사이클)</button>
-    </div>
-
-    <!-- 3. Dynamic Session Detail Panel -->
-    <div id="session-detail-container"></div>
-
-    <div class="card">
-      <div class="card-header"><div class="card-title">전략 성과 기록</div></div>
-      <p id="signal-history-summary" style="font-size:12px;color:var(--text-sub);"></p>
-      <p style="font-size:12px;color:var(--text-sub);">종목별 하루 첫 유효 신호를 기기에 저장합니다. 각 기록은 다음 1시간봉 시작부터 24시간 동안 비교합니다. 동일 예산 10만원, 매수 수수료 0.05%, 지정가 도달 시 모의 체결 기준입니다.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="badge-tag" id="btn-evaluate-signals" onclick="evaluateRecordedSignals()">업비트 기록으로 성과 갱신</button>
-        <button type="button" class="badge-tag" onclick="exportSignalHistory()">JSON 내보내기</button>
-      </div>
-    </div>
+    </details>
 
     <!-- 4. Stage 4: Personalized AI Investment Decision Briefing -->
     <div class="card card-hero" id="card-ai-briefing">
@@ -2047,6 +2271,7 @@
        TAB 4: MY POSITION (KRW INPUT -> AUTO USD SYNC) & ALERTS
        ===================================================== -->
   <section class="tab-section" id="tab-position">
+    <h1>내 자산</h1>
     <!-- My Portfolio & Unified Average Price Card (Upbit + Bithumb + Staking) -->
     <div class="card">
       <div class="card-header">
@@ -2062,7 +2287,7 @@
 
       <div class="pf-quick-bar">
         <button type="button" class="pf-quick-btn" onclick="openTextImportModal()">📋 거래소 텍스트 자동입력</button>
-        <button type="button" class="pf-quick-btn" id="btn-vision-upload" onclick="triggerVisionUpload()">📷 스크린샷 AI 인식</button>
+        <button type="button" class="pf-quick-btn" id="btn-vision-upload" onclick="triggerVisionUpload()">스크린샷으로 업데이트</button>
       </div>
       <input type="file" id="pf-vision-file" accept="image/*" multiple style="display:none;" onchange="handleVisionFileChange(event)" />
 
@@ -2225,146 +2450,27 @@
       <button type="button" class="btn-primary" onclick="saveMyAvgPrices()">포트폴리오 통합 평단 저장 및 차트·전략 반영</button>
     </div>
 
-    <!-- DCA & Additional Buy Simulator Card -->
-    <div class="card card-hero">
-      <div class="card-header">
-        <div class="card-title">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-          <span id="sim-card-title">BTC 분할매수(물타기) 시뮬레이터</span>
-          <button type="button" class="help-btn" onclick="openHelp('dca_sim')">?</button>
-        </div>
-        <span class="badge-tag gold" id="sim-verdict-badge">실시간 시뮬레이션</span>
-      </div>
-
-      <div class="form-group">
-        <label>
-          <span>추가 매수할 금액 (원화 ₩)</span>
-          <span style="color:var(--gold);">가용 시드 투입</span>
-        </label>
-        <input type="number" id="input-sim-add-krw" placeholder="예: 1000000 (100만원)" step="10000" oninput="runDcaSimulation()" />
-        <div class="sim-quick-btns">
-          <button type="button" class="sim-qbtn" onclick="addSimAmount(100000)">+10만</button>
-          <button type="button" class="sim-qbtn" onclick="addSimAmount(500000)">+50만</button>
-          <button type="button" class="sim-qbtn" onclick="addSimAmount(1000000)">+100만</button>
-          <button type="button" class="sim-qbtn" onclick="addSimAmount(5000000)">+500만</button>
-          <button type="button" class="sim-qbtn" onclick="resetSimAmount()">초기화</button>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>
-          <span>매수 예정 단가 (원화 ₩)</span>
-          <span style="color:var(--text-sub);">AI 타점 빠른선택</span>
-        </label>
-        <input type="number" id="input-sim-price-krw" placeholder="매수 가격 입력" step="1000" oninput="runDcaSimulation()" />
-        <div class="sim-quick-btns">
-          <button type="button" class="sim-qbtn" onclick="setSimPriceTarget('current')">현재가 적용</button>
-          <button type="button" class="sim-qbtn" onclick="setSimPriceTarget('t1')">AI 1차 타점</button>
-          <button type="button" class="sim-qbtn" onclick="setSimPriceTarget('t2')">AI 2차 타점</button>
-        </div>
-      </div>
-
-      <!-- Simulation Output Box -->
-      <div class="sim-res-box">
-        <div class="kv-row" style="padding-top:0;">
-          <span class="kv-lbl">추가 매수 예상 수량</span>
-          <span class="kv-val" id="sim-add-qty">0.0000</span>
-        </div>
-        <div class="kv-row">
-          <span class="kv-lbl">매수 후 신규 평단가</span>
-          <span class="kv-val" id="sim-new-avg">₩--</span>
-        </div>
-        <div class="kv-row">
-          <span class="kv-lbl">기존 평단 대비 인하율</span>
-          <span class="kv-val" style="color:var(--green);" id="sim-drop-pct">--</span>
-        </div>
-        <div class="kv-row">
-          <span class="kv-lbl">신규 손익분기 필요 상승폭</span>
-          <span class="kv-val" id="sim-breakeven-pct">--</span>
-        </div>
-        <div class="sim-verdict good" id="sim-verdict-box">
-          금액과 단가를 입력하면 실시간 물타기 진단과 전략 판정이 표시됩니다.
-        </div>
-      </div>
-
-      <!-- Target Profit Table -->
-      <div style="margin-top:10px;">
-        <span style="font-size:11.5px; font-weight:700; color:var(--text-sub); display:block; margin-bottom:4px;">🎯 매수 후 목표 수익률별 매도가 역산</span>
-        <table class="target-return-table">
-          <thead>
-            <tr>
-              <th>목표</th>
-              <th>매도 단가 (원화)</th>
-              <th>현재가 대비 필요 상승</th>
-            </tr>
-          </thead>
-          <tbody id="sim-target-rows">
-            <tr><td>+5% 익절</td><td id="tr-5-price">--</td><td id="tr-5-dist">--</td></tr>
-            <tr><td>+10% 익절</td><td id="tr-10-price">--</td><td id="tr-10-dist">--</td></tr>
-            <tr><td>+20% 익절</td><td id="tr-20-price">--</td><td id="tr-20-dist">--</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- Target Price & RSI Alert Card (Supports KRW & USD) -->
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-          <span id="alert-card-title">BTC 매수 목표가 · RSI 알림</span>
-          <button type="button" class="help-btn" onclick="openHelp('target_alert')">?</button>
-        </div>
-        <span class="badge-tag gold" id="alert-status-tag">대기중</span>
-      </div>
-      <div id="alert-group-BTC">
-        <div class="form-row">
-          <div class="form-group">
-            <label><span>목표 매수가 (원화 ₩)</span></label>
-            <input type="number" id="input-target-krw-btc" placeholder="예: 115000000" step="any" oninput="onTargetKrwInput('BTC')" />
-          </div>
-          <div class="form-group">
-            <label><span>목표 매수가 (달러 $)</span></label>
-            <input type="number" id="input-target-btc" placeholder="자동 환산" step="any" oninput="onTargetUsdInput('BTC')" />
-          </div>
-        </div>
-      </div>
-      <div id="alert-group-ETH" style="display:none;">
-        <div class="form-row">
-          <div class="form-group">
-            <label><span>목표 매수가 (원화 ₩)</span></label>
-            <input type="number" id="input-target-krw-eth" placeholder="예: 3100000" step="any" oninput="onTargetKrwInput('ETH')" />
-          </div>
-          <div class="form-group">
-            <label><span>목표 매수가 (달러 $)</span></label>
-            <input type="number" id="input-target-eth" placeholder="자동 환산" step="any" oninput="onTargetUsdInput('ETH')" />
-          </div>
-        </div>
-      </div>
-      <label class="checkbox-row">
-        <input type="checkbox" id="chk-rsi-alert" checked />
-        <span>일봉 RSI 과매도(30 이하) / 과열(75 이상) 자동 배너 알림</span>
-      </label>
-      <button type="button" class="btn-primary" onclick="saveAlertSettings()">알림 기준 저장 및 즉시 점검</button>
-    </div>
-
     <!-- Stage 3: JSON Backup/Restore & Optional Gemini Vision API Card -->
     <div class="card">
       <div class="card-header">
         <div class="card-title">
           <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-          <span>포트폴리오 JSON 백업 & AI 인식 설정</span>
+          <span>포트폴리오 백업</span>
           <button type="button" class="help-btn" onclick="openHelp('backup_vision')">?</button>
         </div>
-        <span class="badge-tag green" id="gemini-status-badge">로컬 무료</span>
       </div>
 
-      <div class="pf-backup-grid">
-        <button type="button" class="pf-quick-btn" onclick="exportPortfolioJson()">⬇️ JSON 다운로드</button>
-        <button type="button" class="pf-quick-btn" onclick="copyPortfolioJson()">📋 백업 JSON 복사</button>
-        <button type="button" class="pf-quick-btn" onclick="triggerImportJsonFile()">⬆️ JSON 파일 복원</button>
-        <button type="button" class="pf-quick-btn" onclick="toggleJsonPasteBox()">📝 JSON 붙여넣기 복원</button>
-      </div>
+      <details class="dashboard-disclosure"><summary>내보내기</summary>
+        <div class="pf-backup-grid">
+          <button type="button" class="pf-quick-btn" onclick="exportPortfolioJson()">JSON 다운로드</button>
+          <button type="button" class="pf-quick-btn" onclick="copyPortfolioJson()">백업 JSON 복사</button>
+        </div>
+      </details>
+      <details class="dashboard-disclosure"><summary>복원</summary>
+        <div class="pf-backup-grid">
+          <button type="button" class="pf-quick-btn" onclick="triggerImportJsonFile()">JSON 파일 복원</button>
+          <button type="button" class="pf-quick-btn" onclick="toggleJsonPasteBox()">JSON 붙여넣기 복원</button>
+        </div>
       <input type="file" id="pf-json-file" accept=".json,application/json,text/plain" style="display:none;" onchange="handleImportJsonFile(event)" />
 
       <div id="pf-json-paste-box" style="display:none; margin-bottom:10px;">
@@ -2375,7 +2481,12 @@
         <button type="button" class="btn-secondary" style="margin-top:0;" onclick="importPortfolioJsonText()">붙여넣은 JSON 데이터 복원 적용</button>
       </div>
 
-      <div style="border-top:1px solid var(--border); padding-top:10px; margin-top:4px;">
+      </details>
+    </div>
+
+    <details class="card dashboard-disclosure" id="ai-settings">
+      <summary>AI 인식 설정 <span class="badge-tag green" id="gemini-status-badge">로컬 무료</span></summary>
+      <div style="padding-top:10px;">
         <div class="form-row">
           <div class="form-group" style="margin-bottom:6px;">
             <label>
@@ -2397,49 +2508,8 @@
           <button type="button" class="btn-secondary" style="margin-top:0;" onclick="clearGeminiKey()">API 키 삭제</button>
         </div>
       </div>
-    </div>
+    </details>
 
-    <!-- Institutional & ETF Manual Calibration -->
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
-          <span id="inst-edit-title">Strategy (MSTR) & ETF 수급 보정</span>
-        </div>
-        <span class="badge-tag">선택 사항</span>
-      </div>
-
-      <div id="inst-form-BTC">
-        <div class="form-row">
-          <div class="form-group"><label><span>MSTR 보유량 (BTC)</span></label><input type="number" id="input-mstr-btc" step="1" /></div>
-          <div class="form-group"><label><span>MSTR 평단가 ($)</span></label><input type="number" id="input-mstr-avg" step="1" /></div>
-        </div>
-        <div class="form-row">
-          <div class="form-group"><label><span>MSTR 총부채 ($B)</span></label><input type="number" id="input-mstr-debt" step="0.01" /></div>
-          <div class="form-group"><label><span>MSTR 현금유보 ($B)</span></label><input type="number" id="input-mstr-cash" step="0.01" /></div>
-        </div>
-        <div class="form-group"><label><span>BTC 현물 ETF 일간 순유입 ($M)</span></label><input type="number" id="input-etf-btc" step="0.1" /></div>
-        <div class="form-group"><label for="input-etf-date-btc"><span>ETF 수급 기준일</span></label><input type="date" id="input-etf-date-btc" /></div>
-        <div class="form-group"><label for="input-filing-date-btc"><span>기관 자료 기준일</span></label><input type="date" id="input-filing-date-btc" /></div>
-      </div>
-
-      <div id="inst-form-ETH" style="display:none;">
-        <div class="form-row">
-          <div class="form-group"><label><span>BMNR 보유량 (ETH)</span></label><input type="number" id="input-bmnr-eth" step="1" /></div>
-          <div class="form-group"><label><span>BMNR 평단가 ($)</span></label><input type="number" id="input-bmnr-avg" step="1" /></div>
-        </div>
-        <div class="form-row">
-          <div class="form-group"><label><span>BMNR 총부채 ($B)</span></label><input type="number" id="input-bmnr-debt" step="0.01" /></div>
-          <div class="form-group"><label><span>BMNR 현금유보 ($B)</span></label><input type="number" id="input-bmnr-cash" step="0.01" /></div>
-        </div>
-        <div class="form-group"><label><span>ETH 현물 ETF 일간 순유입 ($M)</span></label><input type="number" id="input-etf-eth" step="0.1" /></div>
-        <div class="form-group"><label for="input-etf-date-eth"><span>ETF 수급 기준일</span></label><input type="date" id="input-etf-date-eth" /></div>
-        <div class="form-group"><label for="input-filing-date-eth"><span>기관 자료 기준일</span></label><input type="date" id="input-filing-date-eth" /></div>
-      </div>
-
-      <button type="button" class="btn-primary" onclick="saveManualInstData()">기관·ETF 수급 데이터 반영</button>
-      <button type="button" class="btn-secondary" onclick="resetToAutoInstData()">GitHub Actions 자동 공시 동기화 복원</button>
-    </div>
   </section>
 
   <div class="sync-footer" id="last-sync-time">실시간 데이터 동기화 대기중...</div>
@@ -2447,21 +2517,21 @@
 
 <!-- Bottom Fixed Navigation -->
 <nav class="bottom-nav">
-  <button type="button" class="nav-item active" data-tab="chart" onclick="switchTab('chart')">
+  <button type="button" class="nav-item active" data-tab="home" onclick="switchTab('home')" aria-current="page">
     <svg class="icon" viewBox="0 0 24 24"><path d="M3 3v18h18"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>
-    <span>프로 차트</span>
+    <span>홈</span>
   </button>
-  <button type="button" class="nav-item" data-tab="intel" onclick="switchTab('intel')">
+  <button type="button" class="nav-item" data-tab="news" onclick="switchTab('news')">
     <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
-    <span>인텔리전스</span>
+    <span>뉴스</span>
   </button>
   <button type="button" class="nav-item" data-tab="strategy" onclick="switchTab('strategy')">
     <svg class="icon" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-    <span>AI 추매전략</span>
+    <span>전략</span>
   </button>
   <button type="button" class="nav-item" data-tab="position" onclick="switchTab('position')">
     <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-    <span>내 평단</span>
+    <span>내 자산</span>
   </button>
 </nav>
 
@@ -2664,7 +2734,6 @@
     timeframe: '1d',
     chartType: 'candle',
     horizonTab: 'all',
-    newsWindow: 'live',
     usdtKrw: 1450,
     prices: {
       BTC: { usd: 0, chg: 0, high: 0, low: 0, vol: 0, krw: 0, kimp: null },
@@ -2800,7 +2869,7 @@
     },
     avg_line: {
       title: '내 매수평균가 기준선 & 물결 생략 표시',
-      desc: '[내 평단] 탭에 입력한 원화(₩) 평단가를 달러($)로 자동 환산해 차트에 표시합니다. 1시간봉처럼 현재 시세와 평단가 차이가 커서 차트가 눌릴 경우, 현재가 캔들 스케일을 우선 보호하고 상단/하단에 물결 절단선(≈)과 함께 평단 배지를 고정 표시합니다.',
+      desc: '[내 자산] 탭에 입력한 원화(₩) 평단가를 달러($)로 자동 환산해 차트에 표시합니다. 1시간봉처럼 현재 시세와 평단가 차이가 커서 차트가 눌릴 경우, 현재가 캔들 스케일을 우선 보호하고 상단/하단에 물결 절단선(≈)과 함께 평단 배지를 고정 표시합니다.',
       tip: '실전 해석: 평단가가 현재 차트 범위 안에 들어오면 자동으로 정위치 수평 실선으로 전환됩니다.'
     },
     target_alert: {
@@ -3029,14 +3098,29 @@
     state.accordions[key] = isOpen;
   }
   function switchTab(tabId) {
-    document.querySelectorAll('.tab-section').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-    document.getElementById('tab-' + tabId).classList.add('active');
-    document.querySelector(`.nav-item[data-tab="${tabId}"]`).classList.add('active');
-    if (tabId === 'strategy') renderStrategy();
-    if (tabId === 'chart') {
-      requestAnimationFrame(drawProChart);
+    const section = document.getElementById('tab-' + tabId);
+    if (!section) return;
+    const previous = document.querySelector('.tab-section.active')?.id;
+    document.querySelectorAll('.tab-section').forEach(el => el.classList.toggle('active', el === section));
+    document.querySelectorAll('.nav-item').forEach(el => {
+      const active = el.dataset.tab === (tabId === 'chart' ? dashboard.chartFrom : tabId);
+      el.classList.toggle('active', active);
+      if (active) el.setAttribute('aria-current', 'page');
+      else el.removeAttribute('aria-current');
+    });
+    if (previous !== section.id) window.scrollTo(0, 0);
+    if (tabId === 'strategy') {
+      renderStrategy();
+      runDcaSimulation();
     }
+    if (tabId === 'chart') requestAnimationFrame(drawProChart);
+  }
+
+  function openDashboardChart(sym) {
+    dashboard.chartFrom = document.querySelector('.tab-section.active')?.id === 'tab-strategy' ? 'strategy' : 'home';
+    switchAsset(sym);
+    switchTab('chart');
+    fetchKlinesForActive();
   }
 
   function switchAsset(sym) {
@@ -3075,12 +3159,6 @@
     state.overlays[key] = !state.overlays[key];
     document.getElementById('ov-' + key).classList.toggle('on', state.overlays[key]);
     drawProChart();
-  }
-
-  function setNewsWindow(win) {
-    state.newsWindow = win;
-    document.querySelectorAll('.news-win-btn').forEach(b => b.classList.toggle('active', b.dataset.win === win));
-    renderNewsSection();
   }
 
   function selectHorizonSession(hz) {
@@ -3495,6 +3573,7 @@
     chgEl.innerText = `${p.chg >= 0 ? '+' : ''}${p.chg.toFixed(2)}%`;
     chgEl.className = 'chg-pill ' + (p.chg >= 0 ? 'up' : 'dn');
 
+    renderDashboardAssets();
     const krwAt = state.quoteTimes[sym].krw;
     document.getElementById('ticker-krw').innerText = isFresh(krwAt) ? fmtKrw(p.krw)
       : p.estimatedKrw > 0 ? `${fmtKrw(p.estimatedKrw)} (환산 추정)`
@@ -4665,7 +4744,7 @@
           <span style="color:var(--gold);">평단 미입력</span>
         </div>
         <div>
-          거래소 보유 수량은 등록되어 있으나 평균 매수가(₩)가 비어 있습니다. [내 평단] 탭에서 평단가를 입력하면 수익률·물타기 진단이 활성화됩니다.
+          거래소 보유 수량은 등록되어 있으나 평균 매수가(₩)가 비어 있습니다. [내 자산] 탭에서 평단가를 입력하면 수익률·물타기 진단이 활성화됩니다.
         </div>
       `;
     } else {
@@ -4994,32 +5073,6 @@
     return text;
   }
 
-  function classifyNews(rawTitle, rawDesc) {
-    const full = `${rawTitle} ${rawDesc}`.toLowerCase();
-    if (/hack|exploit|bankrupt|sec sue|lawsuit|outflow|liquidat|crash|drop|ban|delay|warning|sell-off/.test(full)) {
-      return {
-        tag: '리스크', cls: 'red', rCls: 'bear',
-        reason: '본문 내 자금 유출·규제 압박·청산 또는 단기 하방 변동성 요인이 감지되었습니다.'
-      };
-    }
-    if (/inflow|approve|adopt|buy|acquir|surge|rally|etf|institutional|treasury|upgrade|record high/.test(full)) {
-      return {
-        tag: '호재', cls: 'green', rCls: 'bull',
-        reason: '본문 내 기관 현물 매수·ETF 순유입·네트워크 채택 확대 등 수급 긍정 요인이 확인되었습니다.'
-      };
-    }
-    if (/fed|fomc|cpi|inflation|rate|treasury yield|dollar|macro|powell|tariff/.test(full)) {
-      return {
-        tag: '거시', cls: 'gold', rCls: '',
-        reason: '연준 금리·물가·달러 유동성 등 암호화폐 시장 전반의 방향성을 좌우하는 거시경제 이슈입니다.'
-      };
-    }
-    return {
-      tag: '동향', cls: '', rCls: '',
-      reason: '주요 크립토 시장 및 1군 기관·프로토콜의 구조적 흐름을 파악하기 위한 핵심 브리핑입니다.'
-    };
-  }
-
   function extractNewsTokens(title) {
     if (!title) return [];
     return title.toLowerCase()
@@ -5044,8 +5097,6 @@
   }
 
   async function fetchNewsFeeds() {
-    const statusEl = document.getElementById('news-tr-status');
-    statusEl.innerText = '수집·번역중';
     const feeds = [
       { name: 'CoinDesk', url: 'https://www.coindesk.com/arc/outboundfeeds/rss/' },
       { name: 'Cointelegraph', url: 'https://cointelegraph.com/rss' },
@@ -5129,8 +5180,6 @@
     } catch (e) {}
 
     state.newsAt = results.some(result => result.status === 'fulfilled' && result.value.items.length) ? Date.now() : state.newsAt;
-    statusEl.innerText = state.newsAt ? '1군 매체 · 중복제거 완료' : '뉴스 미수신';
-    renderNewsSection();
     renderStrategy();
   }
 
@@ -5142,88 +5191,6 @@
     return '#';
   }
 
-  function renderNewsSection() {
-    const sym = state.asset;
-    document.getElementById('news-card-title').innerText = `${sym} 1군 매체 뉴스 모니터`;
-    const now = Date.now();
-    const maxAgeMap = {
-      live: 8 * 3600000,
-      '24h': 24 * 3600000,
-      '7d': 7 * 86400000
-    };
-    const maxAge = maxAgeMap[state.newsWindow] || 24 * 3600000;
-
-    let filtered = state.newsItems.filter(it => (sym === 'BTC' ? it.isBtc : it.isEth));
-    // Strictly filter out articles older than the selected window
-    filtered = filtered.filter(it => (now - it.pubMs) <= maxAge);
-    // Sort strictly by publication time (newest first) for all tabs
-    filtered.sort((a, b) => b.pubMs - a.pubMs);
-    const maxListLen = state.newsWindow === 'live' ? 8 : 12;
-    const list = filtered.slice(0, maxListLen);
-
-    const bar = document.getElementById('news-sentiment-bar');
-    const listEl = document.getElementById('news-list');
-    const briefPanel = document.getElementById('period-briefing-panel');
-
-    if (list.length === 0) {
-      bar.style.display = 'none';
-      briefPanel.style.display = 'none';
-      const hoursTxt = state.newsWindow === 'live' ? '8시간' : state.newsWindow === '24h' ? '24시간' : '7일';
-      listEl.innerHTML = `<div style="font-size:12px; color:var(--text-sub); padding:14px 4px; text-align:center;">최근 ${hoursTxt} 이내에 보도된 뉴스가 없습니다. 상단의 다른 기간 탭을 선택해 이전 뉴스를 확인하실 수 있습니다.</div>`;
-      return;
-    }
-
-    let bullCnt = 0, bearCnt = 0, macroCnt = 0;
-    const enriched = list.map(it => {
-      const clsInfo = classifyNews(it.titleEn, it.descEn);
-      if (clsInfo.tag === '호재') bullCnt++;
-      else if (clsInfo.tag === '리스크') bearCnt++;
-      else if (clsInfo.tag === '거시') macroCnt++;
-      return { ...it, clsInfo };
-    });
-
-    bar.style.display = 'flex';
-    document.getElementById('news-total-label').innerText = `핵심 기사 ${enriched.length}건`;
-    document.getElementById('news-count-pills').innerHTML = `
-      <span class="badge-tag green">호재 ${bullCnt}</span>
-      <span class="badge-tag red">리스크 ${bearCnt}</span>
-      <span class="badge-tag gold">거시 ${macroCnt}</span>
-    `;
-
-    listEl.innerHTML = enriched.map(it => {
-      const diffM = Math.max(1, Math.round((now - it.pubMs) / 60000));
-      const timeTxt = diffM < 60 ? `${diffM}분 전` : diffM < 1440 ? `${Math.floor(diffM / 60)}시간 전` : `${Math.floor(diffM / 1440)}일 전`;
-      const exactTime = new Date(it.pubMs).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
-      const title = it.titleKo || it.titleEn;
-      const bodySum = it.descKo || it.descEn || '';
-      return `
-        <div class="news-item">
-          <div class="news-meta">
-            <span class="badge-tag ${it.clsInfo.cls}">${it.clsInfo.tag}</span>
-            <strong>${escapeHtmlSafe(it.source)}</strong>
-            <span>· ${timeTxt} (${exactTime})</span>
-          </div>
-          <a class="news-title" href="${escapeHtmlSafe(safeNewsLink(it.link))}" target="_blank" rel="noopener">${escapeHtmlSafe(title)} ↗</a>
-          ${bodySum ? `<div class="news-body-sum">${escapeHtmlSafe(bodySum)}</div>` : ''}
-          <div class="news-reason ${it.clsInfo.rCls}">${it.clsInfo.reason}</div>
-        </div>
-      `;
-    }).join('');
-
-    const winNames = { live: '현시점 속보 (8시간)', '24h': '최근 24시간', '7d': '일주일(7일)' };
-    document.getElementById('briefing-panel-title').innerText = `${winNames[state.newsWindow] || '최근 이슈'} 핵심 이슈 요약 정리`;
-    briefPanel.style.display = 'block';
-    document.getElementById('briefing-list').innerHTML = enriched.slice(0, 4).map(it => {
-      const title = it.titleKo || it.titleEn;
-      return `
-        <div class="briefing-item">
-          • [${it.clsInfo.tag}] ${escapeHtmlSafe(title)}
-          <a class="briefing-src" href="${escapeHtmlSafe(safeNewsLink(it.link))}" target="_blank" rel="noopener">(출처: ${escapeHtmlSafe(it.source)} ↗)</a>
-        </div>
-      `;
-    }).join('');
-
-  }
 
   // =========================================================
   // v6.3 Portfolio Data Engine (BTC Spot + ETH Split Staking) & Stage 3 Tools
@@ -5972,6 +5939,8 @@
       return false;
     }
     state.portfolio = next;
+    renderDashboardAssets();
+    renderDashboardNews();
     syms.forEach(sym => {
       const draft = state.portfolioDraft[sym];
       state.portfolioDraft[sym] = changedBucket && draft ? { ...draft, [changedBucket]: next[sym][changedBucket] } : null;
@@ -6039,7 +6008,7 @@
       }
     }
     if (visionBtn) {
-      visionBtn.innerText = key ? '📷 스크린샷 AI 인식' : '📷 스크린샷 인식 (키 설정)';
+      visionBtn.innerText = key ? '스크린샷으로 업데이트' : '스크린샷으로 업데이트 · 키 설정';
     }
   }
 
@@ -6261,7 +6230,8 @@
   function triggerVisionUpload() {
     const key = getStoredGeminiKey();
     if (!key) {
-      showToast('스크린샷 AI 인식은 하단에서 무료 Gemini API 키 저장 후 사용할 수 있습니다 (텍스트 자동입력은 키 없이 가능)');
+      jumpToGeminiKeySetting();
+      showToast('스크린샷 인식에 필요한 Gemini API 키를 설정해 주세요');
       const keyInp = document.getElementById('input-gemini-key');
       if (keyInp) keyInp.focus();
       return;
@@ -6332,7 +6302,7 @@
 
     state.visionBusy = true;
     const btn = document.getElementById('btn-vision-upload');
-    const prevBtnTxt = btn ? btn.innerText : '📷 스크린샷 AI 인식';
+    const prevBtnTxt = btn ? btn.innerText : '스크린샷으로 업데이트';
     if (btn) {
       btn.disabled = true;
       btn.innerText = '⏳ AI 화면 분석중...';
@@ -6714,6 +6684,7 @@
 
     const effectiveBuyPrice = targetPrice > 0 ? targetPrice : curP;
     const addQty = effectiveBuyPrice > 0 && addKrw > 0 ? (addKrw / effectiveBuyPrice) : 0;
+    renderSimulationAllocation(sym, addQty);
 
     const qtyEl = document.getElementById('sim-add-qty');
     const newAvgEl = document.getElementById('sim-new-avg');
@@ -7012,14 +6983,16 @@
     renderSentiment();
     renderStrategy();
     renderIntel();
-    renderNewsSection();
     renderPositionPnL();
     syncInstInputs();
     checkAlerts();
   }
 
   async function manualRefresh(silent = false) {
-    if (!silent) showToast('실시간 시세·지표 동기화 중...');
+    if (!silent) {
+      showToast('실시간 시세·지표 동기화 중...');
+      refreshDashboardNews();
+    }
     await Promise.all([
       fetchMarketPrices(),
       fetchKlinesForActive(),
@@ -7251,7 +7224,7 @@
       }
     } else {
       portfolioBullets.push(
-        `맞춤 액션 [신규·미입력 안내]: [내 평단] 탭에서 업비트·빗썸 평단가를 입력하면 물타기 인하율과 손익분기점 시뮬레이션이 자동 연동됩니다. 현재는 ${strat.deployTotal > 0 ? `권장 비중(${strat.deployTotal}%) 분할 진입` : '현금 100% 관망'}이 유리합니다.`
+        `맞춤 액션 [신규·미입력 안내]: [내 자산] 탭에서 업비트·빗썸 평단가를 입력하면 물타기 인하율과 손익분기점 시뮬레이션이 자동 연동됩니다. 현재는 ${strat.deployTotal > 0 ? `권장 비중(${strat.deployTotal}%) 분할 진입` : '현금 100% 관망'}이 유리합니다.`
       );
     }
 
@@ -7430,7 +7403,7 @@
   async function runGeminiAiBriefing() {
     const apiKey = getStoredGeminiKey();
     if (!apiKey) {
-      showToast('Gemini AI 심층 브리핑을 쓰려면 [내 평단] 탭에서 무료 API 키를 먼저 저장해 주세요');
+      showToast('Gemini AI 심층 브리핑을 쓰려면 [내 자산] 탭에서 무료 API 키를 먼저 저장해 주세요');
       return;
     }
     if (state.briefingBusy) {
@@ -7571,6 +7544,7 @@ ${topHeadlines}`
 
   function jumpToGeminiKeySetting() {
     switchTab('position');
+    document.getElementById('ai-settings').open = true;
     requestAnimationFrame(() => {
       const keyInp = document.getElementById('input-gemini-key');
       if (keyInp) {
@@ -7583,7 +7557,247 @@ ${topHeadlines}`
   // =========================================================
   // App Initialization
   // =========================================================
+  const DASHBOARD_HOUR = 3600000;
+  const DASHBOARD_VISIT_KEY = 'cp_market_news_visit_v1';
+  const DASHBOARD_CACHE_KEY = 'cp_market_news_snapshot_v1';
+  const NEWS_SNAPSHOT_URL = location.protocol === 'file:'
+    ? 'https://b-inwook.github.io/Crypto-tracker/market_news.json'
+    : './market_news.json';
+  const dashboard = {
+    data: null,
+    previousVisit: 0,
+    fetchFailed: false,
+    loading: false,
+    chartFrom: 'home',
+    limit: 30
+  };
+  try {
+    dashboard.previousVisit = Number(localStorage.getItem(DASHBOARD_VISIT_KEY)) || 0;
+    dashboard.data = readableNewsSnapshot(JSON.parse(localStorage.getItem(DASHBOARD_CACHE_KEY)));
+  } catch (error) {}
+
+  function dashboardTime(ms) {
+    return new Date(ms).toLocaleString('ko-KR', {
+      timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'
+    }) + ' KST';
+  }
+
+  function stagedAllocation(addAsset = '', addedQty = 0) {
+    const btc = computePortfolioSummary('BTC');
+    const eth = computePortfolioSummary('ETH');
+    const btcQty = btc.totalQty + (addAsset === 'BTC' ? addedQty : 0);
+    const ethQty = eth.totalQty + (addAsset === 'ETH' ? addedQty : 0);
+    const price = sym => isFresh(state.quoteTimes[sym].krw) ? state.prices[sym].krw : 0;
+    const btcValue = btcQty * price('BTC');
+    const ethValue = ethQty * price('ETH');
+    const total = btcValue + ethValue;
+    const missing = (btcQty > 0 && !btcValue) || (ethQty > 0 && !ethValue);
+    const staked = eth.upbitStaking.stakedQty + eth.bithumbStaking.stakedQty;
+    return {
+      hasAssets: btcQty > 0 || ethQty > 0, missing, total,
+      btcPct: total && !missing ? 100 * btcValue / total : null,
+      ethPct: total && !missing ? 100 * ethValue / total : null,
+      stakedPct: ethQty > 0 ? 100 * staked / ethQty : null,
+      pendingQty: eth.totalPendingQty
+    };
+  }
+
+  function displayWeight(value) {
+    return value === null ? '—' : value.toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '%';
+  }
+
+  function renderDashboardAssets() {
+    const el = document.getElementById('home-assets');
+    const summary = stagedAllocation();
+    el.textContent = !summary.hasAssets ? '등록 자산 추가 ›'
+      : summary.missing ? '등록 자산 · 원화 시세 확인 대기 ›'
+      : `등록 자산 ${fmtKrw(summary.total)} · BTC ${displayWeight(summary.btcPct)} · ETH ${displayWeight(summary.ethPct)} ›`;
+    ['BTC', 'ETH'].forEach(sym => {
+      const at = state.quoteTimes[sym].krw;
+      document.getElementById('home-quote-' + sym).textContent = isFresh(at)
+        ? fmtKrw(state.prices[sym].krw) : '원화 시세 확인 대기';
+    });
+  }
+
+  function renderSimulationAllocation(sym, addedQty) {
+    const el = document.getElementById('sim-allocation');
+    if (!(addedQty > 0)) {
+      el.textContent = '금액과 예상 체결가를 입력하면 등록 자산 비중의 변화를 볼 수 있습니다.';
+      return;
+    }
+    const before = stagedAllocation();
+    const after = stagedAllocation(sym, addedQty);
+    const portfolioComparison = before.missing || after.missing ? 'BTC·ETH 비중 · 원화 시세 확인 필요'
+      : `BTC ${displayWeight(before.btcPct)} → ${displayWeight(after.btcPct)} · ETH ${displayWeight(before.ethPct)} → ${displayWeight(after.ethPct)}`;
+    el.textContent = [
+      portfolioComparison,
+      `ETH 예치 비중 ${displayWeight(before.stakedPct)} → ${displayWeight(after.stakedPct)}${after.pendingQty > 0 ? ' · 언스테이킹 대기 ' + fmtCoinQty(after.pendingQty, 'ETH') + ' ETH' : ''}`,
+      '등록 BTC·ETH 기준 · 전후 동일 원화 시세 · 가상 매수분은 현물 · 수수료 미포함'
+    ].join('\n');
+  }
+
+  function dashboardNoticeType(item) {
+    if (/스테이킹|예치/.test(item.title)) return 'staking';
+    if (/입출금|입금|출금/.test(item.title)) return 'transfer';
+    return 'trading';
+  }
+
+  function relevantDashboardNotice(item) {
+    const eth = computePortfolioSummary('ETH');
+    const staking = eth.bithumbStaking.totalQty > 0;
+    return item.kind === 'notice' && (dashboardNoticeType(item) === 'staking'
+      ? staking && item.assets.includes('ETH')
+      : (item.assets.includes('ETH') && (eth.bithumb.qty > 0 || staking)) ||
+        (item.assets.includes('BTC') && computePortfolioSummary('BTC').bithumb.qty > 0));
+  }
+
+  function dashboardSourceKind(item) {
+    if (item.kind === 'notice') return '거래소 공지';
+    if (item.kind === 'primary') return '공식 기술 원문';
+    if (/공시|\bfiling\b/i.test(item.title)) return '공시 관련 보도';
+    if (/발언|전망|\bsays\b|\bexpects?\b/i.test(item.title)) return '발언·전망 보도';
+    return item.topic || '시장';
+  }
+
+  function dashboardEventMarkup(items) {
+    const latest = items[0];
+    const notices = latest.kind === 'notice';
+    const titles = items.map(item => `<li><a href="${escapeHtmlSafe(safeNewsLink(item.url))}" target="_blank" rel="noopener">${escapeHtmlSafe(item.title)} ↗</a>
+      <div class="dashboard-meta">${escapeHtmlSafe(item.source)} · ${escapeHtmlSafe(dashboardSourceKind(item))} · ${dashboardTime(item.publishedAt)}
+      ${item.modifiedAt > item.publishedAt ? ' · 수정 ' + dashboardTime(item.modifiedAt) : ''}</div></li>`).join('');
+    const impact = notices && relevantDashboardNotice(latest)
+      ? `<p class="dashboard-meta">등록 내역 · 빗썸 ${escapeHtmlSafe(latest.assets.join('·'))} ${dashboardNoticeType(latest) === 'staking' ? '스테이킹' : '보유 자산'} · 적용 시각과 최신 상태는 공지 원문에서 확인하세요.</p>` : '';
+    return `<details class="dashboard-event" data-event="${escapeHtmlSafe(latest.eventId)}"><summary>
+      <strong>${escapeHtmlSafe(latest.title)}</strong><span class="dashboard-meta">${escapeHtmlSafe(latest.source)} · ${dashboardTime(latest.publishedAt)}
+      ${items.length > 1 ? ' · 최초 보도와 후속 기사 ' + items.length + '건' : ''}</span></summary>${impact}<ul>${titles}</ul></details>`;
+  }
+
+  function dashboardGroups(items) {
+    const groups = new Map();
+    items.forEach(item => {
+      if (!groups.has(item.eventId)) groups.set(item.eventId, []);
+      groups.get(item.eventId).push(item);
+    });
+    return [...groups.values()];
+  }
+
+  function dashboardStatus(data) {
+    if (!data) return dashboard.fetchFailed ? '뉴스 수집 자료를 읽을 수 없습니다' : '뉴스 수집 자료를 불러오는 중';
+    const sources = Object.entries(data.sources);
+    const last = Math.max(0, ...sources.map(([, source]) => source.lastSuccessAt || 0));
+    const missing = sources.filter(([, source]) => !source.ok || Date.now() - source.lastSuccessAt > 2 * DASHBOARD_HOUR);
+    const parts = [last ? '마지막 수집 ' + dashboardTime(last) : '정상 수집 기록 없음'];
+    if (dashboard.fetchFailed) parts.push('갱신 실패 · 이전 자료');
+    if (missing.length) parts.push('수집 지연·실패 ' + missing.map(([name]) => name).join(', '));
+    return parts.join(' · ');
+  }
+
+  function renderDashboardNews(resetLimit = true) {
+    if (resetLimit) dashboard.limit = 30;
+    const data = dashboard.data;
+    const period = document.getElementById('dashboard-period').value;
+    const filter = document.getElementById('dashboard-filter').value;
+    const now = Date.now();
+    const oldest = now - 336 * DASHBOARD_HOUR;
+    const first = !dashboard.previousVisit;
+    const visit = Math.min(now, dashboard.previousVisit);
+    const cutoff = first ? now - 24 * DASHBOARD_HOUR : Math.max(oldest, visit);
+    const heading = first ? '최근 주요 사건' : visit < oldest ? '보관 중인 최근 14일' : '지난 방문 이후';
+    document.getElementById('home-news-heading').textContent = heading;
+    document.getElementById('dashboard-period').options[0].textContent = heading;
+    const status = dashboardStatus(data);
+    document.getElementById('home-news-status').textContent = status;
+    document.getElementById('dashboard-coverage').textContent = status;
+    if (!data) return;
+
+    const groups = dashboardGroups(data.items.filter(item => item.modifiedAt >= oldest));
+    const visitTime = item => first ? item.modifiedAt : item.changedAt;
+    const homeGroups = groups.filter(group => group.some(item => item.kind !== 'notice' && visitTime(item) > cutoff));
+    const priority = group => (group.some(item => item.kind === 'primary') ? 2 : 0) +
+      (group.some(item => ['보안', '거시·규제', '네트워크·스테이킹', 'ETF·수급'].includes(item.topic)) ? 1 : 0);
+    homeGroups.sort((a, b) => priority(b) - priority(a) || b[0].changedAt - a[0].changedAt);
+    const newsCutoff = period === 'new' ? cutoff : now - Number(period) * DASHBOARD_HOUR;
+    const selected = groups.filter(group => (filter === 'all' || group.some(item => filter === 'notice'
+      ? item.kind === 'notice' : item.assets.includes(filter))) &&
+      group.some(item => (period === 'new' ? visitTime(item) : item.modifiedAt) > newsCutoff));
+    const fallback = data.items.length ? '이 기간에 표시할 소식이 없습니다.' : '수집된 자료가 없습니다.';
+    [['home-news-list', homeGroups.slice(0, 3)], ['dashboard-news-list', selected.slice(0, dashboard.limit)]].forEach(([id, list]) => {
+      const el = document.getElementById(id);
+      const open = new Set([...el.querySelectorAll('[open][data-event]')].map(item => item.dataset.event));
+      el.innerHTML = list.length ? list.map(dashboardEventMarkup).join('') : `<p class="dashboard-meta">${fallback}</p>`;
+      el.querySelectorAll('[data-event]').forEach(item => { item.open = open.has(item.dataset.event); });
+    });
+    document.getElementById('dashboard-more').hidden = selected.length <= dashboard.limit;
+
+    const notices = data.items.filter(item => relevantDashboardNotice(item)).sort((a, b) => b.modifiedAt - a.modifiedAt);
+    const alert = notices.find(item => item.modifiedAt > now - 72 * DASHBOARD_HOUR &&
+      /중단|중지|지연|점검|종료/.test(item.title) && !/재개|완료|정상화|예정/.test(item.title) &&
+      !notices.some(other => other.modifiedAt >= item.modifiedAt && /재개|완료|정상화/.test(other.title) &&
+        dashboardNoticeType(other) === dashboardNoticeType(item) && item.assets.some(sym => other.assets.includes(sym))));
+    const el = document.getElementById('home-alert');
+    el.hidden = !alert;
+    el.replaceChildren();
+    if (alert) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'dashboard-alert';
+      button.textContent = '빗썸 공지 확인 · ' + alert.title + ' ›';
+      button.onclick = () => {
+        document.getElementById('dashboard-period').value = '336';
+        document.getElementById('dashboard-filter').value = 'notice';
+        renderDashboardNews();
+        switchTab('news');
+        const details = [...document.querySelectorAll('#dashboard-news-list [data-event]')].find(item => item.dataset.event === alert.eventId);
+        if (details) {
+          details.open = true;
+          details.querySelector('summary').focus();
+          details.scrollIntoView({ block: 'nearest' });
+        }
+      };
+      el.append(button);
+    }
+  }
+
+  function readableNewsSnapshot(incoming) {
+    if (incoming?.version !== 1 || !Array.isArray(incoming.items) || !incoming.sources ||
+        !Number.isFinite(incoming.attemptAt) || incoming.attemptAt > Date.now() + 300000) {
+      throw Error('Invalid market news');
+    }
+    incoming.items = incoming.items.filter(item => item && item.id && item.eventId &&
+      typeof item.title === 'string' && typeof item.source === 'string' && typeof item.url === 'string' &&
+      Number.isFinite(item.publishedAt) && Number.isFinite(item.modifiedAt) && Number.isFinite(item.changedAt) &&
+      Array.isArray(item.assets));
+    return incoming;
+  }
+
+  async function refreshDashboardNews() {
+    if (dashboard.loading) return;
+    dashboard.loading = true;
+    try {
+      const incoming = await fetchData(NEWS_SNAPSHOT_URL + '?t=' + Math.floor(Date.now() / 60000));
+      const data = readableNewsSnapshot(incoming);
+      if (!dashboard.data || data.attemptAt >= dashboard.data.attemptAt) {
+        dashboard.data = data;
+        try { localStorage.setItem(DASHBOARD_CACHE_KEY, JSON.stringify(data)); } catch (error) {}
+      }
+      dashboard.fetchFailed = false;
+    } catch (error) {
+      dashboard.fetchFailed = true;
+    } finally {
+      dashboard.loading = false;
+    }
+    renderDashboardNews(false);
+    if (!dashboard.fetchFailed && Object.values(dashboard.data.sources).some(source => source.ok)) {
+      try {
+        const latest = Number(localStorage.getItem(DASHBOARD_VISIT_KEY)) || 0;
+        localStorage.setItem(DASHBOARD_VISIT_KEY, String(Math.max(latest, Math.min(Date.now(), dashboard.data.attemptAt))));
+      } catch (error) {}
+    }
+  }
+
+
   (async function initApp() {
+    renderDashboardNews();
     let savedTheme;
     try { savedTheme = localStorage.getItem(LS_KEYS.THEME); } catch (e) {}
     if (savedTheme) {
@@ -7605,12 +7819,14 @@ ${topHeadlines}`
       renderSignalHistory();
     });
     fetchNewsFeeds();
+    refreshDashboardNews();
     connectWebSocket();
 
     setInterval(fetchMarketPrices, 30000);
     setInterval(fetchDerivativesAndOnchain, 60000);
     setInterval(fetchKlinesForActive, 180000);
     setInterval(fetchNewsFeeds, 600000);
+    setInterval(refreshDashboardNews, 300000);
     setInterval(() => {
       const due = ['BTC', 'ETH'].some(sym => Object.keys(STRATEGY_INTERVALS).some(tf =>
         !hasClosedCandles(sym, tf, 1)));
