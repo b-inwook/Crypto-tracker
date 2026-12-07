@@ -59,8 +59,6 @@
       background-color: var(--bg);
       color: var(--text);
       font-variant-numeric: tabular-nums;
-      padding-top: max(10px, env(safe-area-inset-top));
-      padding-bottom: calc(var(--nav-h) + max(18px, env(safe-area-inset-bottom)));
       line-height: 1.45;
       overflow-x: hidden;
     }
@@ -76,6 +74,17 @@
       flex-shrink: 0;
     }
 
+    .app-shell {
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      height: 100vh;
+      height: 100dvh;
+    }
+    .app-content {
+      overflow-y: auto;
+      padding-top: max(10px, env(safe-area-inset-top));
+      padding-bottom: 18px;
+    }
     .container {
       max-width: 540px;
       margin: 0 auto;
@@ -1400,10 +1409,7 @@
 
     /* Bottom Navigation */
     .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
+      position: relative;
       height: calc(var(--nav-h) + env(safe-area-inset-bottom));
       padding-bottom: env(safe-area-inset-bottom);
       background: var(--surface);
@@ -1624,6 +1630,15 @@
       width: 100%; min-height: 44px; border: 1px solid var(--border); background: transparent;
       border-radius: 9px; padding: 7px 10px; margin: 0 0 5px; font-size: 13px;
     }
+    .home-asset-heading, .home-asset-line {
+      display: flex; align-items: baseline; justify-content: space-between;
+      flex-wrap: wrap; gap: 2px 10px;
+    }
+    .home-asset-heading { padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+    .home-asset-line { margin-top: 5px; }
+    .home-asset-line strong { font-size: 15px; }
+    .home-asset-note { color: var(--text-sub); font-size: 12px; }
+    .home-asset-breakdown { display: block; margin-top: 3px; overflow-wrap: anywhere; }
     .dashboard-link {
       color: var(--blue); border: 0; background: none; min-height: 44px;
       padding: 6px 2px; font-size: 13px; font-weight: 700;
@@ -1668,6 +1683,8 @@
     </style>
 </head>
 <body>
+<div class="app-shell">
+<main class="app-content" id="app-content">
 <div class="container">
   <!-- Top Alert Banner -->
   <div class="alert-banner" id="top-alert-banner">
@@ -1706,7 +1723,12 @@
     <div class="dashboard-layout">
       <div class="card dashboard-stories">
         <h1>홈</h1>
-        <button type="button" class="dashboard-assets" id="home-assets" onclick="switchTab('position')">내 자산 보기</button>
+        <button type="button" class="dashboard-assets" id="home-assets" onclick="switchTab('position')">
+          <span class="home-asset-heading"><strong>업비트·빗썸 합산</strong><span id="home-asset-value">내 자산 보기 ›</span></span>
+          <span class="home-asset-line"><strong id="home-btc-qty">0 BTC</strong><span class="home-asset-note" id="home-btc-share"></span></span>
+          <span class="home-asset-line"><strong id="home-eth-qty">0 ETH</strong><span class="home-asset-note" id="home-eth-share"></span></span>
+          <span class="home-asset-note home-asset-breakdown" id="home-eth-breakdown"></span>
+        </button>
         <div class="dashboard-heading">
           <h2 id="home-news-heading">지난 방문 이후</h2>
           <button type="button" class="dashboard-link" onclick="switchTab('news')">전체 뉴스 ›</button>
@@ -2531,7 +2553,9 @@
   <div class="sync-footer" id="last-sync-time">실시간 데이터 동기화 대기중...</div>
 </div>
 
-<!-- Bottom Fixed Navigation -->
+</main>
+
+<!-- Bottom navigation -->
 <nav class="bottom-nav">
   <button type="button" class="nav-item active" data-tab="home" onclick="switchTab('home')" aria-current="page">
     <svg class="icon" viewBox="0 0 24 24"><path d="M3 3v18h18"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>
@@ -2550,6 +2574,7 @@
     <span>내 자산</span>
   </button>
 </nav>
+</div>
 
 <!-- Help Bottom Sheet -->
 <div class="sheet-backdrop" id="help-backdrop" onclick="closeHelp(event)">
@@ -3127,7 +3152,7 @@
       if (active) el.setAttribute('aria-current', 'page');
       else el.removeAttribute('aria-current');
     });
-    if (previous !== section.id) window.scrollTo(0, 0);
+    if (previous !== section.id) document.getElementById('app-content').scrollTop = 0;
     if (tabId === 'strategy') {
       renderStrategy();
       runDcaSimulation();
@@ -7550,6 +7575,7 @@
     const staked = eth.upbitStaking.stakedQty + eth.bithumbStaking.stakedQty;
     return {
       hasAssets: btcQty > 0 || ethQty > 0, missing, total,
+      btcQty, ethQty, ethSpot: eth.upbit.qty + eth.bithumb.qty, staked,
       btcPct: total && !missing ? 100 * btcValue / total : null,
       ethPct: total && !missing ? 100 * ethValue / total : null,
       stakedPct: ethQty > 0 ? 100 * staked / ethQty : null,
@@ -7562,11 +7588,16 @@
   }
 
   function renderDashboardAssets() {
-    const el = document.getElementById('home-assets');
     const summary = stagedAllocation();
-    el.textContent = !summary.hasAssets ? '등록 자산 추가 ›'
-      : summary.missing ? '등록 자산 · 원화 시세 확인 대기 ›'
-      : `등록 자산 ${fmtKrw(summary.total)} · BTC ${displayWeight(summary.btcPct)} · ETH ${displayWeight(summary.ethPct)} ›`;
+    const quantity = value => value.toLocaleString('ko-KR', {maximumFractionDigits: 8});
+    document.getElementById('home-asset-value').textContent = !summary.hasAssets ? '자산 등록 ›'
+      : summary.missing ? '원화 평가 대기 ›' : fmtKrw(summary.total) + ' ›';
+    for (const asset of ['btc', 'eth']) {
+      document.getElementById('home-' + asset + '-qty').textContent = quantity(summary[asset + 'Qty']) + ' ' + asset.toUpperCase();
+      document.getElementById('home-' + asset + '-share').textContent = summary[asset + 'Pct'] === null ? '' : '평가 비중 ' + displayWeight(summary[asset + 'Pct']);
+    }
+    document.getElementById('home-eth-breakdown').textContent = 'ETH 구성 · 현물 ' + quantity(summary.ethSpot)
+      + ' · 스테이킹 예치 ' + quantity(summary.staked) + ' · 대기 ' + quantity(summary.pendingQty);
     ['BTC', 'ETH'].forEach(sym => {
       const at = state.quoteTimes[sym].krw;
       document.getElementById('home-quote-' + sym).textContent = isFresh(at)
