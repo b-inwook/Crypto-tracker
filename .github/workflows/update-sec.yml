@@ -9,6 +9,7 @@ on:
       - '.github/workflows/update-sec.yml'
       - 'scripts/collect_institutional.py'
       - 'scripts/etf_flows.py'
+      - 'scripts/fed_reserves.py'
 permissions:
   contents: write
 jobs:

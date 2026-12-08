@@ -7,10 +7,21 @@ from unittest import TestCase, main
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from etf_flows import collect_etf
+from fed_reserves import update_reserves
 from collect_news import DAY, update
 
 
 class FeedTests(TestCase):
+    def test_weekly_reserves_and_failed_refresh(self):
+        data = {}
+        now = datetime(2026, 1, 10, tzinfo=timezone.utc)
+        weekly = 'observation_date,WRESBAL\n2025-12-10,100\n2026-01-07,102\n2026-01-14,200\n'
+        update_reserves(data, lambda _: weekly, now)
+        series = data['fedReserves']
+        self.assertEqual((series['day'], series['priorMillionUsd']), ('2026-01-07', 100))
+        update_reserves(data, lambda _: 'invalid', now)
+        self.assertEqual((series['status'], series['millionUsd']), ('error', 102))
+
     def test_etf_dates_partial_rows_disagreement_and_outage(self):
         now = datetime(2026, 12, 8, 12, tzinfo=timezone.utc)
         dates = ['2026-12-04','2026-12-07','2026-12-08']

@@ -1,5 +1,6 @@
 import json, re, urllib.request
 from etf_flows import collect_etf
+from fed_reserves import update_reserves
 from html import unescape
 from datetime import datetime, timezone, timedelta
 
@@ -209,6 +210,7 @@ for asset in ('BTC', 'ETH'):
         obs['status'] = 'error'
         print(asset, 'funding history:', type(error).__name__)
 
+update_reserves(data, get_raw, datetime.now(timezone.utc))
 collect_etf(data, get_raw, datetime.now(timezone.utc))
 data['updatedAt'] = datetime.now(timezone.utc).isoformat()
 target = Path('inst_data.json')

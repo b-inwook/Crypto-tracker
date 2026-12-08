@@ -75,13 +75,20 @@ async function useDipBudget() {
 }
 function evaluateStrategy(sym, res) {
   const now=Date.now(), s=res.sources, btc=sym==='BTC', network=state.autoNetwork||{};
+  // An already open tab may still use the previous HTML shell.
+  s.etf ??= etfSummary(sym, now);
   const pf=computePortfolioSummary(sym), other=sym==='BTC'?'ETH':'BTC';
   const qty={[sym]:pf.totalQty,[other]:computePortfolioSummary(other).totalQty};
   const m=QuantV3.model(sym,Math.min(100,Math.round(res.long.factors.slice(0,2).reduce((n,f)=>n+f.score,0)*100/60)),s.etfM,network,now);
   res.long.score=m.score;
   res.long.tag='가용 지표 '+m.coverage+'%';
   res.long.tagCls=m.score>=75?'green':m.score>=55?'blue':m.score>=40?'gold':'red';
-  res.long.factors=m.groups.map(([name,max,x])=>({name,max,help:'multi_horizon',score:x===null?null:Math.round(x*max/100),desc:x===null?'자료 미지원 또는 지연':'실험 모델 · 영역 가중 기여'}));
+  res.long.factors=m.groups.map(([name,max,x])=>{
+    const factor={name,max,help:'multi_horizon',score:x===null?null:Math.round(x*max/100),desc:x===null?'자료 미지원 또는 지연':'실험 모델 · 영역 가중 기여'};
+    if (name==='ETF 일간 수급') Object.assign(factor,{help:'etf_flow',desc:etfFactorText(s.etf),pendingLabel:'점수 제외'});
+    if (name==='거시 유동성') Object.assign(factor,{desc:reserveFactorText(state.instSource.fedReserves,now),pendingLabel:'참고 지표'});
+    return factor;
+  });
   const missingShort=[false,false,s.funding===null,s.kimp===null,!s.news?.shortCnt];
   const missingMid=[false,s.etfM===null,s.fearGreed===null,false];
   for (const [key,missing] of [['short',missingShort],['mid',missingMid]]) {
@@ -156,7 +163,7 @@ function strategyDetails(sym,res) {
   const funding=state.fundingHistory?.[sym], oi=res.sources.oiChg24h;
   if (funding?.at) lines.push('최근 확인 정산 '+new Date(funding.at).toISOString().slice(0,16)+' UTC'+(funding.intervalHours!=null?' · 간격 '+funding.intervalHours+'h':'')+(funding.change24h!=null?' · 펀딩 변화 24h '+n(funding.change24h,4)+'%p':'')+(isFresh(funding.at,86400000)&&funding.status==='ok'?'':' · 마지막 정상값'));
   if(oi!=null) lines.push('24h 가격 '+(state.prices[sym].chg>=0?'상승':'하락')+' / OI '+(oi>=0?'증가':'감소'));
-  const etf=etfSummary(sym);
+  const etf=res.sources.etf;
   if (etf.flow !== null) {
     const windows=[[5,etf.sum5],[20,etf.sum20]].filter(([,v])=>v!==null);
     lines.push('ETF '+etf.date+' · 일간 '+n(etf.flow)+' 백만 USD · '+etf.status+
@@ -251,9 +258,28 @@ function captureBriefing(sym,strat,at) {
   const publicChoices=sections.map(sec=>({title:sec.title,lines:sec.lines.map(line=>line.replace(/[-+₩$]?[\d][\d,.]*/g,'[수치]'))}));
   const snapshot={at,sym,sections,publicChoices,prices:{...state.prices,[sym]:{...state.prices[sym],kimp:strat.sources.kimp}},fx:state.usdtKrw,
     rsi:[state.rsi1d[sym],state.rsi4h[sym]],mayer:state.mayer[sym],strat,portfolio:r.pf,
-    indicators:{sma:strategyDailyAverages(sym),funding:state.fundingHistory?.[sym],network:state.autoNetwork,etf:etfSummary(sym),sentiment:strat.sources.fearGreed},
+    indicators:{sma:strategyDailyAverages(sym),funding:state.fundingHistory?.[sym],network:state.autoNetwork,fedReserves:state.instSource.fedReserves,etf:strat.sources.etf,sentiment:strat.sources.fearGreed},
     fxAt:state.fxAt,portfolioOther:computePortfolioSummary(sym==='ETH'?'BTC':'ETH'),quoteTimes:state.quoteTimes,headlines:(dashboard.data?.items||[]).filter(it=>isFresh(it.publishedAt,7*86400000) && (it.assets.includes(sym)||it.assets.includes('COMMON'))).slice(0,5).map(it=>({source:it.source,title:it.title.slice(0,240)}))};
   return QuantV3.freeze(JSON.parse(JSON.stringify(snapshot)));
+}
+function reserveFactorText(series, now) {
+  if (!series || !Number.isFinite(series.millionUsd) || !/^\d{4}-\d{2}-\d{2}$/.test(series.day)) return '연준 은행 준비금(WRESBAL) 주간 자료 수신 대기 · 점수 제외';
+  const parts=[series.day+' 주간 평균 · 미국 은행 준비금 '+(series.millionUsd/1e6).toFixed(3)+'조 달러'];
+  if (series.priorMillionUsd>0) {
+    const change=(series.millionUsd/series.priorMillionUsd-1)*100;
+    parts.push('4주 변화 '+(change>0?'+':'')+change.toFixed(2)+'%');
+  }
+  parts.push(series.status!=='ok' || now-Date.parse(series.day)>14*86400000?'마지막 확인값 (FRED)':'FRED WRESBAL');
+  parts.push('점수 기준 미검증 · 배점 제외');
+  return parts.join(' · ');
+}
+function etfFactorText(etf) {
+  if (!etf || etf.flow===null) return etf?.status || '거래일별 수급 수신 대기';
+  const direction=etf.flow>0?'순유입':etf.flow<0?'순유출':'순유입·순유출 균형';
+  const value=Math.abs(etf.flow).toLocaleString('ko-KR',{maximumFractionDigits:1});
+  const parts=[etf.date+' 미국 거래일',direction+' '+value+'백만 달러',etf.status];
+  if (etf.usable===null && etf.latest && etf.latest!==etf.date) parts.push(etf.latest+' 집계 대기');
+  return parts.join(' · ');
 }
 function etfSummary(sym, now=Date.now()) {
   const key=sym.toLowerCase(), src=state.instSource||{}, cal=state.usCalendar;
@@ -270,13 +296,15 @@ function etfSummary(sym, now=Date.now()) {
   for (const day of check?.disputed || []) delete values[day];
   const item=[...closed].reverse().find(x=>Number.isFinite(values[x.day]));
   const dates=item?closed.filter(x=>x.day<=item.day).reverse():[];
-  const flow=dates.length?values[item.day]:null;
+  // A calendar outage affects scoring, but a previously verified dated amount is still displayable.
+  const date=item?.day || (!sessions.length ? Object.keys(values).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d) && d<day && Number.isFinite(values[d])).sort().at(-1) : null);
+  const flow=date?values[date]:null;
   const sum=n=>dates.length>=n && dates.slice(0,n).every(x=>Number.isFinite(values[x.day]))?dates.slice(0,n).reduce((v,x)=>v+values[x.day],0):null;
   let streak=0;
   if (flow!==null && flow!==0) for (const date of dates) {
     if (Math.sign(values[date.day])!==Math.sign(flow)) break;
     streak++;
   }
-  const status=check?.disputed?.includes(latest)?'최근 거래일 출처 불일치 · 점수 제외':check?.status==='error'?'수집 실패'+(flow===null?'':' · 마지막 확인값'):flow===null?(state.instFetchFailed?'자료 파일 갱신 실패':'검증된 일별 수급 미제공 · 점수 제외'):item.day!==latest?'마지막 정상값 · 지연':check?.status==='pending'?'재확인 대기 · 점수 제외':holiday?'휴장 · 직전 거래일':'출처 대조 · 잠정';
-  return {flow,usable:item && item.day===latest && (!check || check.status==='ok')?flow:null,date:item?.day,holiday,status,sum5:sum(5),sum20:sum(20),streak};
+  const status=check?.disputed?.includes(latest)?'최근 거래일 출처 불일치 · 점수 제외':check?.status==='error'?'수집 실패'+(flow===null?'':' · 마지막 확인값'):flow===null?(state.instFetchFailed?'자료 파일 갱신 실패':'검증된 일별 수급 미제공 · 점수 제외'):!sessions.length?'거래일 달력 확인 대기':date!==latest?'마지막 확인값':check?.status==='pending'?'재확인 대기 · 점수 제외':holiday?'휴장 · 직전 거래일':'출처 대조 · 잠정';
+  return {flow,usable:item && item.day===latest && (!check || check.status==='ok')?flow:null,date,latest,holiday,status,sum5:sum(5),sum20:sum(20),streak};
 }

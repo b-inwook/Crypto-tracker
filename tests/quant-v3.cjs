@@ -69,3 +69,21 @@ assert.match(allocate('BTC',{...plan,cash:null},action).reason,/현금/);
 assert.match(allocate('BTC',{...plan,reserved:plan.cash},action).reason,/예약금/);
 assert.match(allocate('ETH',{...plan,btcPct:100},action).reason,/배분 비율/);
 assert.equal(allocate('BTC',plan,action).reason,'');
+
+
+// The score gate can close before the next daily total is published.
+{
+ const ctx=vm.createContext({Intl,state:{instSource:{etfStatus:'verified',btcEtfDate:'2026-01-05',btcEtfFlowM:0},
+   usCalendar:{from:'2026-01-01',through:'2026-01-08',sessions:[
+     {day:'2026-01-05',close:Date.parse('2026-01-05T21:00Z')},{day:'2026-01-06',close:Date.parse('2026-01-06T21:00Z')}]}}});
+ const run=s=>vm.runInContext(s,ctx);
+ run(read('strategy-v3.js'));
+ assert.equal(run("etfSummary('BTC',Date.parse('2026-01-06T20:00Z')).usable"),0);
+ const pending=run("etfSummary('BTC',Date.parse('2026-01-06T22:00Z'))");
+ assert.equal(pending.usable,null);
+ assert.equal(pending.flow,0);
+ ctx.etf=pending;
+ assert.match(run('etfFactorText(etf)'),/2026-01-05 미국 거래일.*0백만 달러.*2026-01-06 집계 대기/);
+ run('state.usCalendar=null');
+ assert.equal(run("etfSummary('BTC',Date.parse('2026-01-06T22:00Z')).flow"),0);
+}

@@ -2644,7 +2644,7 @@
 <div class="toast" id="toast-msg">저장되었습니다</div>
 
 <script src="./quant-v3.js"></script>
-<script src="./strategy-v3.js"></script>
+<script src="./strategy-v3.js?v=horizon-observations-1"></script>
 <script>
   // =========================================================
   // oh-my-crypto Pro v5.0 - State, Constants & Math Helpers
@@ -4124,10 +4124,6 @@
   // =========================================================
   // v6.1 Multi-Horizon AI DCA Strategy Engine (Short / Mid / Long)
   // =========================================================
-  function currentEtfFlow(sym) {
-    return etfSummary(sym).usable;
-  }
-
   function computeMultiHorizonStrategy(sym) {
     const p = state.prices[sym];
     const hzData = state.horizonsData[sym];
@@ -4308,7 +4304,8 @@
       m1_trend = Math.min(30, m1_trend + 4);
     }
 
-    const etfM = currentEtfFlow(sym);
+    const etf = etfSummary(sym);
+    const etfM = etf.usable;
     let m2_etf = 15;
     if (etfM === null) m2_etf = 0;
     else if (etfM >= 250) m2_etf = 30;
@@ -4554,7 +4551,7 @@
       sym, dec, total, tier, badgeCls, headline, action, allocLabel,
       deployTotal, allocShort, allocMid, allocLong, allocCash,
       sources: { funding: hasFunding ? fr : null, fundingAt: deriv.fundingAt ?? null, oi: oi || null,
-        oiChg24h, oiChg4h, oiChg7d:hasHistory?deriv.oiChg7d:null, etfM, etfDate: etfM === null ? null : (state.instSource[sym.toLowerCase() + 'EtfDate'] || state.instSource.etfDate),
+        oiChg24h, oiChg4h, oiChg7d:hasHistory?deriv.oiChg7d:null, etfM, etf, etfDate: etf.date || null,
         kimp, fearGreed: hasFng ? fngObj.val : null, news: news.shortCnt || news.midCnt ? news : null,
         instAt: hasInst ? instAt : null, feeAt: isFresh(state.feeAt, 180000) ? state.feeAt : null,
         halvingAt: isFresh(state.halvingAt, 3600000) ? state.halvingAt : null },
@@ -4573,9 +4570,9 @@
         score: midScore, tag: midTag, tagCls: midTagCls,
         factors: [
           { name: '1. 일봉 RSI(14) & 20·60일선 (골든크로스)', help: 'ma', score: m1_trend, max: 30, desc: `일봉 RSI ${Math.round(rsi1d)} · 20일선 ${fmtUsd(m20, dec)} · 60일선 ${fmtUsd(m60, dec)} (${isGoldenCross ? '골든크로스!' : isBullishAlign ? '정배열 유지' : '역배열/혼조'})` },
-          { name: '2. 미국 현물 ETF 순유입', help: 'etf_flow', score: m2_etf, max: 30, desc: etfM === null ? 'ETF 수급 미수신 또는 기준일 경과' : `${sym} 현물 ETF 일간 ${etfM >= 0 ? '+' : ''}$${etfM.toFixed(1)}M` },
+          { name: '2. 미국 현물 ETF 순유입', help: 'etf_flow', score: m2_etf, max: 30, pendingLabel: '점수 제외', desc: etfFactorText(etf) },
           { name: '3. 공포·탐욕(7일추세) & 뉴스 센티먼트', help: 'fng', score: m3_sent, max: 20, desc: `심리지수 ${hasFng ? fng : '미확인'} (${sym === 'BTC' ? state.fngBtc.cls : state.fngEth.cls})${fngTrendTxt}${news.midDesc}` },
-          { name: '4. 온체인·일봉 거래량·OI 레버리지 건전성', help: 'deriv_oi', score: m4_health, max: 20, desc: `멤풀 ${state.mempoolFee || '--'} sat/vB · 일봉거래량 ${vol1dNote} · 펀딩 ${hasFunding ? fr.toFixed(4) + '%' : '미확인'}${oi > 0 ? ` · OI ${fmtCompactUsd(oi)}${oiDeltaStr}` : ''}${oiMidNote}` }
+          { name: '4. 온체인·일봉 거래량·OI 레버리지 건전성', help: 'deriv_oi', score: m4_health, max: 20, desc: `${state.feeAt ? '멤풀 '+state.mempoolFee+' sat/vB'+(isFresh(state.feeAt,180000)?'':' (최근 확인값)') : '멤풀 수수료 수신 대기'} · 일봉거래량 ${vol1dNote} · 펀딩 ${hasFunding ? fr.toFixed(4) + '%' : '미확인'}${oi > 0 ? ` · OI ${fmtCompactUsd(oi)}${oiDeltaStr}` : ''}${oiMidNote}` }
         ],
         targets: midTargets
       },
@@ -4785,7 +4782,7 @@
         <div class="factor-item">
           <div class="factor-top">
             <span>${f.name} <button type="button" class="help-btn" onclick="openHelp('${f.help}')">?</button></span>
-            <span class="factor-score">${f.score??'미확인'} / ${f.max}점</span>
+            <span class="factor-score">${f.score==null && f.pendingLabel ? f.pendingLabel : (f.score??'미확인')+' / '+f.max+'점'}</span>
           </div>
           <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
           <div class="factor-desc">${f.desc}</div>
@@ -7045,7 +7042,7 @@
     const rsi1d = Math.round(state.rsi1d[sym] ?? 50);
     const rsi4h = Math.round(state.rsi4h[sym] ?? 50);
     const fngObj = sym === 'BTC' ? state.fngBtc : state.fngEth;
-    const etfM = currentEtfFlow(sym);
+    const etfM = strat.sources.etfM;
     const fr = strat.sources.funding;
     const oi = strat.sources.oi;
     const news = computeNewsSentimentScore(sym);
@@ -7054,7 +7051,7 @@
     const marketBullets = [
       `현재 시세: <strong>${fmtKrw(p.krw)}</strong> (${fmtUsd(p.usd, dec)} · 24h ${p.chg >= 0 ? '+' : ''}${(p.chg || 0).toFixed(2)}%) · 김프 <strong>${p.kimp === null ? '미확인' : (p.kimp >= 0 ? '+' : '') + p.kimp.toFixed(2) + '%'}</strong>`,
       `모멘텀·심리: 일봉 RSI <strong>${rsi1d}</strong> · 4시간 RSI <strong>${rsi4h}</strong> · 공포·탐욕 <strong>${strat.sources.fearGreed === null ? '미확인' : `${fngObj.val} (${escapeHtmlSafe(fngObj.cls)})`}</strong>`,
-      `기관·파생 수급: ${sym} 현물 ETF <strong>${etfM === null ? '미확인' : '$' + etfM.toFixed(1) + 'M'}</strong> · 최근 펀딩비 <strong>${fr === null ? '미확인' : fr.toFixed(4) + '%'}</strong>${oi > 0 ? ` · OI ${fmtCompactUsd(oi)}` : ''}`,
+      `기관·파생 수급: ${sym} 현물 ETF <strong>${etfFactorText(strat.sources.etf)}</strong> · 최근 펀딩비 <strong>${fr === null ? '미확인' : fr.toFixed(4) + '%'}</strong>${oi > 0 ? ` · OI ${fmtCompactUsd(oi)}` : ''}`,
       `최근 24시간 관련 뉴스 · 총 ${news.shortCnt}건 (호재 ${news.bull24h} · 리스크 ${news.bear24h} · 거시 ${news.macro24h} · 기타 ${news.shortCnt-news.bull24h-news.bear24h-news.macro24h}) — 뉴스 점수 ${news.shortCnt?news.shortFactor+'/10점':'미확인'}`
     ];
 
