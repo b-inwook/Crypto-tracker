@@ -15,7 +15,7 @@
   "ethEtfFlowM": null,
   "etfDate": null,
   "etfNote": "검증된 일별 ETF 거래일 자료 미지원",
-  "updatedAt": "2026-12-08T03:24:16.232421+00:00",
+  "updatedAt": "2026-12-08T10:28:08.023022+00:00",
   "etfStatus": "unsupported",
   "network": {
     "btcMining": {
@@ -353,10 +353,6 @@
     "btcValuation": {
       "rows": [
         {
-          "day": "2026-11-05",
-          "CapMVRVCur": 1.4043567489032636
-        },
-        {
           "day": "2026-11-06",
           "CapMVRVCur": 1.4053791966324503
         },
@@ -479,6 +475,10 @@
         {
           "day": "2026-12-06",
           "CapMVRVCur": 0.8951773060153326
+        },
+        {
+          "day": "2026-12-07",
+          "CapMVRVCur": 0.9231353267223142
         }
       ],
       "source": "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=CapMVRVCur&page_size=32&paging_from=end",
@@ -878,11 +878,11 @@
         },
         {
           "day": "2026-12-07",
-          "tvlUsd": 32104420505
+          "tvlUsd": 32104394554
         },
         {
           "day": "2026-12-08",
-          "tvlUsd": 32137541968
+          "tvlUsd": 32407340612
         }
       ]
     }
@@ -1147,12 +1147,12 @@
   },
   "validatorQueue": {
     "status": "ok",
-    "entryEth": 508181,
-    "entryWait": "9 days, 3 hours",
-    "exitEth": 1095324,
-    "exitWait": "19 days, 17 hours",
-    "stakingPercent": 36.54,
-    "networkApr": 2.43,
+    "entryEth": 492246,
+    "entryWait": "8 days, 21 hours",
+    "exitEth": 1211156,
+    "exitWait": "20 days, 24 hours",
+    "stakingPercent": 36.52,
+    "networkApr": 2.4,
     "history": {
       "2026-12-06": {
         "entryEth": 539744,
@@ -1171,16 +1171,16 @@
         "networkApr": 2.43
       },
       "2026-12-08": {
-        "entryEth": 508181,
-        "entryWait": "9 days, 3 hours",
-        "exitEth": 1095324,
-        "exitWait": "19 days, 17 hours",
-        "stakingPercent": 36.54,
-        "networkApr": 2.43
+        "entryEth": 492246,
+        "entryWait": "8 days, 21 hours",
+        "exitEth": 1211156,
+        "exitWait": "20 days, 24 hours",
+        "stakingPercent": 36.52,
+        "networkApr": 2.4
       }
     },
     "source": "https://www.validatorqueue.com/",
-    "collectedAt": "2026-12-08T03:24:15.977314+00:00"
+    "collectedAt": "2026-12-08T10:28:07.759137+00:00"
   },
   "fundingHistory": {
     "BTC": {
