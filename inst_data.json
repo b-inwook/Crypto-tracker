@@ -1,11 +1,11 @@
 {
-  "mstrBtc": 850364,
-  "mstrAvgCost": 75450,
+  "mstrBtc": 853000,
+  "mstrAvgCost": 75409.0,
   "mstrDebtB": 6.7,
   "mstrCashB": 4.92,
   "mstrFilingDate": "2026-11-09",
   "mstrSecUrl": "https://www.sec.gov/edgar/browse/?CIK=0001050446",
-  "bmnrEth": 6070092,
+  "bmnrEth": 6101827,
   "bmnrAvgCost": 2810,
   "bmnrDebtB": 0.3,
   "bmnrCashB": 0.48,
@@ -1198,6 +1198,30 @@
       "change24h": 0.0008900000000000001,
       "status": "error",
       "source": "https://fapi.binance.com/fapi/v1/fundingRate?symbol=ETHUSDT&limit=40"
+    }
+  },
+  "latestFilings": {
+    "mstr": {
+      "date": "2026-12-07",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526488929/mstr-20261207.htm"
+    },
+    "bmnr": {
+      "date": "2026-12-07",
+      "url": "https://www.sec.gov/Archives/edgar/data/1829311/000149315226055522/form8-k.htm"
+    }
+  },
+  "fieldSources": {
+    "bmnrEth": {
+      "date": "2026-12-07",
+      "url": "https://www.sec.gov/Archives/edgar/data/1829311/000149315226055522/ex99-1.htm"
+    },
+    "mstrBtc": {
+      "date": "2026-12-07",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526488929/mstr-20261207.htm"
+    },
+    "mstrAvgCost": {
+      "date": "2026-12-07",
+      "url": "https://www.sec.gov/Archives/edgar/data/1050446/000119312526488929/mstr-20261207.htm"
     }
   }
 }

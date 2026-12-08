@@ -5,10 +5,10 @@ const QuantV3 = (() => {
   const finite = n => typeof n === 'number' && Number.isFinite(n);
   const positive = n => finite(n) && n > 0;
   const fields = {
-    cash:['공통 현금 잔고 (원)'], reserved:['기존 미체결 예약금 (원)'],
-    reservePct:['최소 현금 (%)',100], monthly:['월 정기예산 (원)'],
-    monthlyCap:['월 총투자 한도 (원)'], spent:['이번 달 이미 집행한 정기매수 (원)'],
-    btcPct:['BTC 배분 (%) · 나머지 ETH',100], btcGoal:['BTC 목표 수량'],
+    cash:['투자에 쓸 현금 (원)'], reserved:['기존 미체결 예약금 (원)'],
+    reservePct:['최소 현금 (%)',100], monthly:['매달 투자할 금액 (원)'],
+    monthlyCap:['월 최대 투자금 (원)'], spent:['이번 달 이미 집행한 정기매수 (원)'],
+    btcPct:['비트코인에 나눌 비율 (%)',100], btcGoal:['BTC 목표 수량'],
     ethGoal:['ETH 목표 수량'], dip:['급락 추가 예산 (원)'], drop:['전일 종가 대비 급락 (%)',100],
     count:['월 급락 최대 횟수'], rearm:['마지막 사용가 대비 재활성화 상승률 (%)',100],
     fee:['가정 매수 수수료 (%)',10], apr:['가정 스테이킹 연 APR (%)',100],
@@ -96,9 +96,9 @@ const QuantV3 = (() => {
     if (coverage<75) reasons.push('장기 모델 자료 부족');
     if (risk.score===null) reasons.push('구조적 위험 검토 자료 미확인');
     if (risk.score>=40) reasons.push('구조적 위험 주의');
-    if (risk.critical || risk.score>=80 || confidence<40) return {tier:'보류',pct:0,extra:false,reasons:[...reasons,'중대 위험 또는 데이터 불충분']};
+    if (risk.critical || risk.score>=80 || confidence<40) return {priceTier:tier,tier:'보류',pct:0,extra:false,reasons:[...reasons,'중대 위험 또는 데이터 불충분']};
     const grade = reasons.length && ['SS','S','A'].includes(tier)?'B':tier;
-    return {tier:grade,pct:({SS:35,S:25,A:18,B:10,C:0,D:0})[grade],extra:!reasons.length && total>=67,reasons};
+    return {priceTier:tier,tier:grade,pct:({SS:35,S:25,A:18,B:10,C:0,D:0})[grade],extra:!reasons.length && total>=67,reasons};
   }
   const month = at => new Date(at+9*3600000).toISOString().slice(0,7);
   function allocate(sym, plan, v, qty, market, now) {
@@ -119,7 +119,23 @@ const QuantV3 = (() => {
     const ready = v.extra && dropped && rearmed && !plan.events.some(e=>e.id===id) && events.length<(plan.count||0);
     const regular = Math.floor(Math.min(budget,Math.max(0,(plan.monthly||0)-spent))*weight);
     const extra = ready?Math.floor(Math.min(Math.max(0,(plan.dip||0)),Math.max(0,budget*weight-regular))):0;
-    return {id,regular,extra,total:regular+extra,weight,budget,cash,ready};
+    let reason='';
+    if (!regular && !extra) {
+      const missing=[];
+      if (plan.cash==null) missing.push('투자에 쓸 현금');
+      if (plan.monthly==null && !plan.dip) missing.push('매달 투자할 금액');
+      if (plan.btcPct==null) missing.push('BTC 배분 비율');
+      if (plan.monthlyCap==null) missing.push('월 한도');
+      if (missing.length) reason='내 투자 계획에서 '+missing.join(' · ')+' 설정 필요';
+      else if (!cash) reason='투자에 쓸 현금이 0원입니다';
+      else if (!available) reason='예약금과 최소 보유 현금을 제외하면 가용 현금이 없습니다';
+      else if (plan.monthlyCap<=spent+used) reason='이번 달 투자 한도를 모두 사용했습니다';
+      else if (!weight) reason='목표 또는 배분 설정에 따라 이 자산의 배분 비율이 0%입니다';
+      else if (!v.pct) reason='현재 전략 판정으로 신규 배정을 보류합니다';
+      else if ((plan.monthly||0)<=spent) reason='남은 정기 예산이 없고 급락 예산도 배정되지 않았습니다';
+      else reason='계산된 배정액이 1원 미만입니다';
+    }
+    return {id,regular,extra,total:regular+extra,weight,budget,cash,ready,reason};
   }
   function simulate(pf,amount,price,mark,fee,feeMode) {
     const rate = fee/100;

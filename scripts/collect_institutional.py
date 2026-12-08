@@ -14,6 +14,19 @@ def get_raw(url):
     with urllib.request.urlopen(req, timeout=15) as r:
         return r.read().decode('utf-8', errors='ignore')
 
+def parse_aggregate_btc(txt, data, fdate, url):
+    # Distinguish this week's purchase from the aggregate holdings columns.
+    aggregate = re.search(
+        r'Aggregate BTC Holdings Aggregate Purchase Price \(in billions\)(?: \(\d+\))? '
+        r'Average Purchase Price(?: \(\d+\))? [\d,]+ \$ [\d,.]+ \$ [\d,]+ '
+        r'([\d,]+) \$ ([\d.]+) \$ ([\d,]+)', txt, re.I)
+    if aggregate:
+        qty, billions, avg = (float(value.replace(',', '')) for value in aggregate.groups())
+        if qty>0 and avg>0 and abs(qty*avg/1e9-billions)<0.02:
+            for key, value in [('mstrBtc', int(qty)), ('mstrAvgCost', avg)]:
+                data[key] = value
+                data.setdefault('fieldSources', {})[key] = {'date': fdate, 'url': url}
+
 with open('inst_data.json', encoding='utf-8') as file:
     data = json.load(file)
 
@@ -27,14 +40,17 @@ try:
             doc = recent['primaryDocument'][i]
             fdate = recent['filingDate'][i]
             url = f"https://www.sec.gov/Archives/edgar/data/1050446/{acc}/{doc}"
+            data.setdefault('latestFilings', {})['mstr'] = {'date': fdate, 'url': url}
             txt = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', get_raw(url)))
+            txt = ' '.join(unescape(txt).split())
+            parse_aggregate_btc(txt, data, fdate, url)
             m_btc = re.search(r'(?:aggregate\s+bitcoin\s+holdings|held\s+an\s+aggregate\s+of)\s*([\d,]{6,9})\s*bitcoin', txt, re.I)
             if m_btc:
                 val = int(m_btc.group(1).replace(',', ''))
                 if 500000 < val < 2000000:
                     data['mstrBtc'] = val
                     data.setdefault('fieldSources', {})['mstrBtc'] = {'date': fdate, 'url': url}
-            m_cost = re.search(r'average\s+purchase\s+price\s+of\s+(?:approximately\s+)?\$([\d,]{5,6})', txt, re.I)
+            m_cost = re.search(r'(?:aggregate|total)\s+(?:bitcoin|btc)\s+holdings[^.]{0,360}?average\s+purchase\s+price\s+of\s+(?:approximately\s+)?\$([\d,]+)', txt, re.I)
             if m_cost:
                 cval = int(m_cost.group(1).replace(',', ''))
                 if 30000 < cval < 200000:
@@ -58,17 +74,19 @@ try:
             doc = recent_b['primaryDocument'][i]
             fdate = recent_b['filingDate'][i]
             url = f"https://www.sec.gov/Archives/edgar/data/1829311/{acc}/{doc}"
-            txt = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', get_raw(url)))
-            m_eth_exact = re.search(r'([\d,]{7,9})\s*ETH', txt, re.I)
-            m_eth_m = re.search(r'ETH\s+Holdings\s+Reach\s+(\d+\.\d+)\s*Million', txt, re.I)
+            data.setdefault('latestFilings', {})['bmnr'] = {'date': fdate, 'url': url}
+            raw = get_raw(url)
+            exhibit = re.search(r'''href=["'](ex99[-_]?0?1\.htm[l]?)["']''', raw, re.I)
+            if exhibit:
+                url = url.rsplit('/',1)[0] + '/' + exhibit[1]
+                raw = get_raw(url)
+            txt = ' '.join(unescape(re.sub(r'<[^>]+>', ' ', raw)).split())
+            m_eth_exact = re.search(r'(?:crypto holdings are comprised of|total ETH holdings|ETH holdings (?:of|reached))\s*[: ]*([\d,]{7,10})\s*ETH', txt, re.I)
             if m_eth_exact:
                 eval_num = int(m_eth_exact.group(1).replace(',', ''))
                 if 4000000 < eval_num < 15000000:
                     data['bmnrEth'] = eval_num
                     data.setdefault('fieldSources', {})['bmnrEth'] = {'date': fdate, 'url': url}
-            elif m_eth_m:
-                data['bmnrEth'] = int(float(m_eth_m.group(1)) * 1000000)
-                data.setdefault('fieldSources', {})['bmnrEth'] = {'date': fdate, 'url': url}
             break
 except Exception as e:
     print("BMNR parse warning:", e)

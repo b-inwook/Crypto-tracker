@@ -62,3 +62,10 @@ for (const [key,data,sym,qty,avg] of [
  assert(!evaluate('JSON.stringify(back)').includes('api_key'));
 }
 console.log('PASS allocation, event replay, evidence gates, coverage, fees, stale data and four legacy storage/backup formats');
+
+assert.equal(engine.verdict(72,67,{score:null},false,60).priceTier,'A');
+assert.equal(engine.verdict(72,67,{score:null},false,60).tier,'B');
+assert.match(allocate('BTC',{...plan,cash:null},action).reason,/현금/);
+assert.match(allocate('BTC',{...plan,reserved:plan.cash},action).reason,/예약금/);
+assert.match(allocate('ETH',{...plan,btcPct:100},action).reason,/배분 비율/);
+assert.equal(allocate('BTC',plan,action).reason,'');

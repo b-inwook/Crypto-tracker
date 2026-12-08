@@ -1676,7 +1676,7 @@
     }
 
   #plan-form label { display:grid; gap:.35rem; color:var(--text-sub); font-size:13px; }
-    #plan-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr)); gap:10px; }
+    .plan-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr)); gap:10px; }
     #plan-form input,#plan-form select { width:100%; min-width:0; font-size:16px; }
     .v3-panel { margin:.6rem 0; line-height:1.6; } .v3-panel summary { cursor:pointer; font-weight:600; }
     .v3-panel p { white-space:pre-line; overflow-wrap:anywhere; font-size:13px; }
@@ -1899,12 +1899,15 @@
       <p id="strategy-data-status" style="font-size:12px;color:var(--text-sub);"></p>
 
       <p id="v3-summary" aria-live="polite"></p>
-      <details class="v3-panel"><summary>공통 현금·목표 설정</summary>
-        <form id="plan-form" onsubmit="saveStrategyPlan(event)"><div id="plan-fields"></div>
+      <details class="v3-panel"><summary>내 투자 계획</summary>
+        <form id="plan-form" onsubmit="saveStrategyPlan(event)"><div class="plan-grid" id="plan-fields"></div>
+        <p id="plan-preview" class="dashboard-meta" aria-live="polite"></p>
+        <details class="v3-panel"><summary>수량 목표 설정 (선택)</summary><div class="plan-grid" id="plan-goals"></div></details>
+        <details class="v3-panel"><summary>세부 설정 · 한도, 급락 매수, 스테이킹</summary><div class="plan-grid" id="plan-advanced"></div>
         <label>거래소 표시 언스테이킹 예상일 (선택)<input type="date" name="exitDate"></label>
         <label>목표 달성 후<select name="after"><option value="keep">배분 유지</option><option value="stop">달성 자산 중단</option><option value="redirect">미달성 자산에 배분</option></select></label>
         <label>매수 수수료 차감<select name="feeMode"><option value="cash">원화</option><option value="coin">취득 수량</option></select></label>
-        <button class="ai-brief-btn" type="submit">계획 저장</button></form></details>
+        </details><button class="ai-brief-btn" type="submit">계획 저장</button></form></details>
       <details class="v3-panel"><summary>데이터와 장기 모델</summary><p id="v3-lines"></p></details>
       <details class="v3-panel"><summary>지정가별 예상 평단·잔액</summary><p id="v3-orderLines"></p><button id="v3-dip" class="ai-brief-btn" onclick="useDipBudget()">급락 예산 사용 기록</button></details>
       <details class="v3-panel"><summary>목표 수량 시나리오</summary><p id="v3-targetLines"></p></details>
@@ -2074,7 +2077,7 @@
     </div>
 
     <details class="card dashboard-disclosure">
-      <summary>시장 지표 및 자료 수정</summary>
+      <summary>시장 지표와 출처</summary>
     <div class="card card-accordion open" id="acc-etf">
       <div class="acc-header" onclick="toggleAccordion('etf')">
         <div class="acc-title-wrap">
@@ -2150,7 +2153,7 @@
       <div class="acc-header" onclick="toggleAccordion('inst')">
         <div class="acc-title-wrap">
           <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
-          <span id="inst-card-title">BTC 기관 부채·청산 모니터 (Strategy)</span>
+          <span id="inst-card-title">Strategy (MSTR) 공시</span>
           <button type="button" class="help-btn" onclick="event.stopPropagation(); openHelp('inst_risk')">?</button>
         </div>
         <div class="acc-right">
@@ -2160,74 +2163,9 @@
         </div>
       </div>
       <div class="acc-body">
-        <div id="inst-box-BTC">
-          <div class="kv-row"><span class="kv-lbl">보유량 (평균 매입단가)</span><span class="kv-val" id="mstr-holdings">--</span></div>
-          <div class="kv-row"><span class="kv-lbl">실시간 평가액 (미실현 손익)</span><span class="kv-val" id="mstr-val-pnl">--</span></div>
-          <div class="kv-row"><span class="kv-lbl">순부채 (총부채 - 현금유보)</span><span class="kv-val" id="mstr-net-debt">--</span></div>
-          <div class="kv-row">
-            <span class="kv-lbl">자산 대비 부채 커버리지</span>
-            <span class="kv-val"><span id="mstr-coverage">--</span> · <span class="badge-tag green" id="mstr-risk-badge">안전</span></span>
-          </div>
-          <div style="margin-top:7px; text-align:right;">
-            <a id="mstr-sec-link" href="https://www.sec.gov/edgar/browse/?CIK=0001050446" target="_blank" rel="noopener" style="font-size:11px; color:var(--gold); text-decoration:none; font-weight:700;">SEC EDGAR 공시 원문 보기 ↗</a>
-          </div>
-        </div>
-
-        <div id="inst-box-ETH" style="display:none;">
-          <div class="kv-row"><span class="kv-lbl">보유량 (평균 매입단가)</span><span class="kv-val" id="bmnr-holdings">--</span></div>
-          <div class="kv-row"><span class="kv-lbl">실시간 평가액 (미실현 손익)</span><span class="kv-val" id="bmnr-val-pnl">--</span></div>
-          <div class="kv-row"><span class="kv-lbl">총부채 / 현금유보액</span><span class="kv-val" id="bmnr-net-debt">--</span></div>
-          <div class="kv-row">
-            <span class="kv-lbl">재무 건전성 커버리지</span>
-            <span class="kv-val"><span id="bmnr-coverage">--</span> · <span class="badge-tag green">무차입 우량</span></span>
-          </div>
-          <div style="margin-top:7px; text-align:right;">
-            <a id="bmnr-sec-link" href="https://www.sec.gov/edgar/browse/?CIK=0001829311" target="_blank" rel="noopener" style="font-size:11px; color:var(--gold); text-decoration:none; font-weight:700;">SEC EDGAR 공시 원문 보기 ↗</a>
-          </div>
-        </div>
+        <div id="inst-filing-values"></div>
+        <a id="inst-filing-link" target="_blank" rel="noopener">SEC 공시 목록 ↗</a>
       </div>
-    </div>
-
-    <!-- Institutional & ETF Manual Calibration -->
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
-          <span id="inst-edit-title">Strategy (MSTR) & ETF 수급 보정</span>
-        </div>
-        <span class="badge-tag">선택 사항</span>
-      </div>
-
-      <div id="inst-form-BTC">
-        <div class="form-row">
-          <div class="form-group"><label><span>MSTR 보유량 (BTC)</span></label><input type="number" id="input-mstr-btc" step="1" /></div>
-          <div class="form-group"><label><span>MSTR 평단가 ($)</span></label><input type="number" id="input-mstr-avg" step="1" /></div>
-        </div>
-        <div class="form-row">
-          <div class="form-group"><label><span>MSTR 총부채 ($B)</span></label><input type="number" id="input-mstr-debt" step="0.01" /></div>
-          <div class="form-group"><label><span>MSTR 현금유보 ($B)</span></label><input type="number" id="input-mstr-cash" step="0.01" /></div>
-        </div>
-        <div class="form-group"><label><span>BTC 현물 ETF 일간 순유입 ($M)</span></label><input type="number" id="input-etf-btc" step="0.1" /></div>
-        <div class="form-group"><label for="input-etf-date-btc"><span>ETF 수급 기준일</span></label><input type="date" id="input-etf-date-btc" /></div>
-        <div class="form-group"><label for="input-filing-date-btc"><span>기관 자료 기준일</span></label><input type="date" id="input-filing-date-btc" /></div>
-      </div>
-
-      <div id="inst-form-ETH" style="display:none;">
-        <div class="form-row">
-          <div class="form-group"><label><span>BMNR 보유량 (ETH)</span></label><input type="number" id="input-bmnr-eth" step="1" /></div>
-          <div class="form-group"><label><span>BMNR 평단가 ($)</span></label><input type="number" id="input-bmnr-avg" step="1" /></div>
-        </div>
-        <div class="form-row">
-          <div class="form-group"><label><span>BMNR 총부채 ($B)</span></label><input type="number" id="input-bmnr-debt" step="0.01" /></div>
-          <div class="form-group"><label><span>BMNR 현금유보 ($B)</span></label><input type="number" id="input-bmnr-cash" step="0.01" /></div>
-        </div>
-        <div class="form-group"><label><span>ETH 현물 ETF 일간 순유입 ($M)</span></label><input type="number" id="input-etf-eth" step="0.1" /></div>
-        <div class="form-group"><label for="input-etf-date-eth"><span>ETF 수급 기준일</span></label><input type="date" id="input-etf-date-eth" /></div>
-        <div class="form-group"><label for="input-filing-date-eth"><span>기관 자료 기준일</span></label><input type="date" id="input-filing-date-eth" /></div>
-      </div>
-
-      <button type="button" class="btn-primary" onclick="saveManualInstData()">기관·ETF 수급 데이터 반영</button>
-      <button type="button" class="btn-secondary" onclick="resetToAutoInstData()">GitHub Actions 자동 공시 동기화 복원</button>
     </div>
     </details>
     <details class="card dashboard-disclosure">
@@ -2717,7 +2655,6 @@
     POS: 'cp_positions_v5',
     POS_V4: 'cp_positions_v4',
     ALERTS: 'cp_alerts_v5',
-    INST_MANUAL: 'cp_inst_manual_v4',
     TR_CACHE: 'cp_tr_cache_v4',
     NEWS_ARCHIVE: 'cp_news_archive_v4',
     GEMINI_KEY: 'cp_gemini_api_key',
@@ -2743,26 +2680,6 @@
       updatedAt: null
     };
   }
-
-  const DEFAULT_INST = {
-    mstrBtc: 850364,
-    mstrAvgCost: 66385,
-    mstrDebtB: 8.21,
-    mstrCashB: 0.45,
-    mstrFilingDate: 'SEC 8-K',
-    mstrSecUrl: 'https://www.sec.gov/edgar/browse/?CIK=0001050446',
-    bmnrEth: 6070092,
-    bmnrAvgCost: 2740,
-    bmnrDebtB: 0.0,
-    bmnrCashB: 0.52,
-    bmnrFilingDate: 'SEC 8-K',
-    bmnrSecUrl: 'https://www.sec.gov/edgar/browse/?CIK=0001829311',
-    btcEtfFlowM: null,
-    ethEtfFlowM: null,
-    etfDate: '최근 영업일',
-    etfNote: '미국 현물 ETF(IBIT·FBTC / ETHA·FETH) 일간 순유입 집계',
-    isManual: false
-  };
 
   const STRATEGY_INTERVALS = { '1h': 3600000, '4h': 14400000, '1d': 86400000, '1w': 604800000 };
   const state = {
@@ -2801,7 +2718,7 @@
     },
     halving: { height: 0, rem: 0, pct: 0, dday: 0, estDate: '--' },
     mempoolFee: 0,
-    inst: { ...DEFAULT_INST },
+
     newsItems: [],
     portfolio: {
       version: 2,
@@ -2894,7 +2811,7 @@
     deriv_oi: {
       title: '선물 미결제약정 (OI) & 온체인 멤풀',
       desc: 'OI는 청산되지 않고 남아 있는 선물 계약 총액이며, 멤풀 수수료(sat/vB)는 비트코인 온체인 실수요 혼잡도입니다.',
-      tip: '실전 해석: 가격 조정 중 OI가 급감하면 레버리지 청산이 완료된 바닥 신호로 해석할 수 있습니다.'
+      tip: '실전 해석: OI는 미결제 계약 규모입니다. 가격과 함께 읽되 청산 여부는 별도 체결 자료에서 확인합니다.'
     },
     halving: {
       title: '비트코인 5차 반감기 사이클',
@@ -2903,8 +2820,8 @@
     },
     inst_risk: {
       title: '기관 평균 매입단가 & 재무 건전성',
-      desc: 'BTC 최대 보유 기업 Strategy(MSTR)와 ETH 대규모 트레저리 기업 Bitmine(BMNR)의 평단가 및 부채 커버리지입니다.',
-      tip: '실전 해석: 시세가 기관 평균 매입단가 부근에 근접하면 장기 가치 투자자들의 하방 방어 심리가 강해집니다.'
+      desc: 'Strategy와 BitMine의 SEC 제출 자료에서 수치와 출처를 확인한 항목을 표시합니다.',
+      tip: '실전 해석: 기업 보유분의 매입단가와 펀드 자금의 순유입은 별도 항목입니다.'
     },
     multi_horizon: {
       title: '멀티 호라이즌(단기·중기·장기) AI 추매전략',
@@ -3468,28 +3385,16 @@
   }
 
   async function fetchAutoInstData() {
-    let manualRaw;
-    try { manualRaw=localStorage.getItem(LS_KEYS.INST_MANUAL); } catch {}
-    let publicData;
-    try { publicData=await fetchData('./inst_data.json?t='+Math.floor(Date.now()/300000)); state.autoNetwork=publicData.network || {}; state.usCalendar=publicData.usCalendar; state.validatorQueue=publicData.validatorQueue; state.fundingHistory=publicData.fundingHistory; state.instFetchFailed=false; }
-    catch { state.instFetchFailed=true; }
-    if (manualRaw) {
-      try {
-        state.instSource = JSON.parse(manualRaw);
-        state.inst = { ...DEFAULT_INST, ...Object.fromEntries(Object.entries(state.instSource).filter(([, value]) => value !== null)), isManual: true };
-        syncInstInputs();
-        renderIntel();
-        renderStrategy();
-        return;
-      } catch (e) {}
-    }
     try {
-      if (!publicData) throw Error('기관 자료 미수신');
-      const json = publicData;
-      state.instSource = json;
-      state.inst = { ...DEFAULT_INST, ...Object.fromEntries(Object.entries(json).filter(([, value]) => value !== null)), isManual: false };
-    } catch (e) {}
-    syncInstInputs();
+      const data = await fetchData('./inst_data.json?t=' + Math.floor(Date.now()/300000));
+      if (!data || !data.network || !data.updatedAt) throw Error('기관 자료 형식 오류');
+      state.instSource = data;
+      state.autoNetwork = data.network;
+      state.usCalendar = data.usCalendar;
+      state.validatorQueue = data.validatorQueue;
+      state.fundingHistory = data.fundingHistory;
+      state.instFetchFailed = false;
+    } catch { state.instFetchFailed = true; }
     renderIntel();
     renderStrategy();
   }
@@ -4514,7 +4419,7 @@
     const dd = p.usd > 0 && ath > 0 ? Math.max(0, ((ath - p.usd) / ath) * 100) : 0;
     const mayer = state.mayer[sym] || 1.0;
     const instKey = sym === 'BTC' ? 'mstr' : 'bmnr';
-    const instAt = Date.parse(state.instSource[instKey + 'FilingDate']);
+    const instAt = Date.parse(state.instSource.fieldSources?.[instKey + 'AvgCost']?.date);
     const hasInst = isFresh(instAt, 120 * 86400000);
     const instAvg = hasInst ? Number(state.instSource[instKey + 'AvgCost']) || 0 : 0;
     const c1w = hzData.k1w.map(b => b.c);
@@ -4544,9 +4449,9 @@
     const hasCoverage = hasInst && [instKey + (sym === 'BTC' ? 'Btc' : 'Eth'), instKey + 'DebtB', instKey + 'CashB']
       .every(key => state.instSource[key] != null && state.instSource[key] !== '' && Number.isFinite(Number(state.instSource[key])));
     if (hasCoverage) {
-      const instQty = sym === 'BTC' ? state.inst.mstrBtc : state.inst.bmnrEth;
-      const instDebt = sym === 'BTC' ? state.inst.mstrDebtB : state.inst.bmnrDebtB;
-      const instCash = sym === 'BTC' ? state.inst.mstrCashB : state.inst.bmnrCashB;
+      const instQty = sym === 'BTC' ? state.instSource.mstrBtc : state.instSource.bmnrEth;
+      const instDebt = sym === 'BTC' ? state.instSource.mstrDebtB : state.instSource.bmnrDebtB;
+      const instCash = sym === 'BTC' ? state.instSource.mstrCashB : state.instSource.bmnrCashB;
       const instName = sym === 'BTC' ? 'MSTR' : 'BMNR';
       const instValB = (instQty * p.usd) / 1e9;
       const netDebtB = instDebt - instCash;
@@ -4668,7 +4573,7 @@
         score: midScore, tag: midTag, tagCls: midTagCls,
         factors: [
           { name: '1. 일봉 RSI(14) & 20·60일선 (골든크로스)', help: 'ma', score: m1_trend, max: 30, desc: `일봉 RSI ${Math.round(rsi1d)} · 20일선 ${fmtUsd(m20, dec)} · 60일선 ${fmtUsd(m60, dec)} (${isGoldenCross ? '골든크로스!' : isBullishAlign ? '정배열 유지' : '역배열/혼조'})` },
-          { name: '2. 미국 현물 ETF 기관 순유입 수급', help: 'etf_flow', score: m2_etf, max: 30, desc: etfM === null ? 'ETF 수급 미수신 또는 기준일 경과' : `${sym} 현물 ETF 일간 ${etfM >= 0 ? '+' : ''}$${etfM.toFixed(1)}M` },
+          { name: '2. 미국 현물 ETF 순유입', help: 'etf_flow', score: m2_etf, max: 30, desc: etfM === null ? 'ETF 수급 미수신 또는 기준일 경과' : `${sym} 현물 ETF 일간 ${etfM >= 0 ? '+' : ''}$${etfM.toFixed(1)}M` },
           { name: '3. 공포·탐욕(7일추세) & 뉴스 센티먼트', help: 'fng', score: m3_sent, max: 20, desc: `심리지수 ${hasFng ? fng : '미확인'} (${sym === 'BTC' ? state.fngBtc.cls : state.fngEth.cls})${fngTrendTxt}${news.midDesc}` },
           { name: '4. 온체인·일봉 거래량·OI 레버리지 건전성', help: 'deriv_oi', score: m4_health, max: 20, desc: `멤풀 ${state.mempoolFee || '--'} sat/vB · 일봉거래량 ${vol1dNote} · 펀딩 ${hasFunding ? fr.toFixed(4) + '%' : '미확인'}${oi > 0 ? ` · OI ${fmtCompactUsd(oi)}${oiDeltaStr}` : ''}${oiMidNote}` }
         ],
@@ -4678,7 +4583,7 @@
         score: longScore, tag: longTag, tagCls: longTagCls,
         factors: [
           { name: '1. 역대 최고가(ATH) 대비 할인 폭', help: 'ath_dd', score: l1_ath, max: 35, desc: `역대 고점(${fmtUsd(ath, 0)}) 대비 -${dd.toFixed(1)}% 조정 구간` },
-          { name: '2. 200일 이동평균선 배수 (Mayer Multiple)', help: 'rel_metric', score: l2_mayer, max: 25, desc: `현재가 ÷ 200일선 = ${mayer.toFixed(2)}x (${mayer < 1 ? '200일선 하회 저평가' : '200일선 상회'})` },
+          { name: '2. 200일 이동평균선 배수 (Mayer Multiple)', help: 'rel_metric', score: l2_mayer, max: 25, desc: `현재가 ÷ 200일선 = ${mayer.toFixed(2)}x (${mayer < 1 ? '200일선 하회' : '200일선 상회'})` },
           { name: '3. 기관 평단 방어선 & 부채 커버리지', help: 'inst_risk', score: l3_inst, max: 20, desc: `${sym === 'BTC' ? 'MSTR' : 'BMNR'} 기관 평단 ${fmtUsd(instAvg, 0)} (${fmtKrw(instAvg * krwRate)})${covDesc}` },
           { name: '4. 5차 반감기 사이클 & 주봉 RSI 위치', help: 'halving', score: l4_cycle, max: 20, desc: `주봉 RSI ${Math.round(r1w)}${sym === 'BTC' ? ` · 반감기 진행률 ${state.halving.pct.toFixed(1)}%` : ''}` }
         ],
@@ -4700,7 +4605,7 @@
       return `${tf} ${end ? new Date(end + 1).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }) : '미수신'}`;
     });
     status.innerText = res
-      ? `확정 봉(KST) ${closes.join(' · ')} · 지표 미확인 ${Object.entries({ ETF: res.sources.etfM, 펀딩: res.sources.funding, 김프: res.sources.kimp, 심리: res.sources.fearGreed, 기관: res.sources.instAt, 뉴스: res.sources.news }).filter(([, value]) => value === null).map(([name]) => name).join('·') || '없음'} · 원화 기준 업비트 ${new Date(state.quoteTimes[sym].krw).toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul' })}`
+      ? `확정 봉(KST) ${closes.join(' · ')} ·  · 업비트 원화 시세 ${new Date(state.quoteTimes[sym].krw).toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul' })}`
       : '전략 계산 대기 · 최신 Binance·업비트 시세와 확정 봉이 필요합니다.';
     document.querySelectorAll('#tab-strategy .horizon-overview-grid, #tab-strategy .dca-hero, #tab-strategy .seed-alloc-box, #tab-strategy .horizon-tabs, #session-detail-container').forEach(el => {
       el.style.display = res ? '' : 'none';
@@ -4739,7 +4644,7 @@
     document.getElementById('strat-hero-grade').innerText = res.headline;
     document.getElementById('strat-action-short').innerText = res.action;
 
-    document.getElementById('seed-total-deploy').innerText = `총 투입 ${res.deployTotal}% (현금유보 ${res.allocCash}%)`;
+    document.getElementById('seed-total-deploy').innerText = `총 투입 ${res.deployTotal}% (해당 자산 미배정 ${res.allocCash}%)`;
     document.getElementById('seg-short').style.width = `${res.allocShort}%`;
     document.getElementById('seg-mid').style.width = `${res.allocMid}%`;
     document.getElementById('seg-long').style.width = `${res.allocLong}%`;
@@ -4748,7 +4653,7 @@
       <span><i class="seed-dot" style="background:var(--blue);"></i>단기 스윙 ${res.allocShort}%</span>
       <span><i class="seed-dot" style="background:var(--gold);"></i>중기 추세 ${res.allocMid}%</span>
       <span><i class="seed-dot" style="background:var(--green);"></i>장기 적립 ${res.allocLong}%</span>
-      <span><i class="seed-dot" style="background:var(--border);"></i>현금 대기 ${res.allocCash}%</span>
+      <span><i class="seed-dot" style="background:var(--border);"></i>해당 자산 미배정 ${res.allocCash}%</span>
     `;
 
     const pos = state.myPos[sym];
@@ -4773,7 +4678,7 @@
             ${avgKind} <strong>${fmtKrw(pos.avgKrw)}</strong> (${fmtUsd(pos.avgUsd, res.dec)}) 대비 현재가 하회 중입니다.
             ${isGoodAvgDown
               ? `현금 투입 비중은 ${res.deployTotal}%입니다. 추매 금액을 입력하면 분할매수 시뮬레이터에서 평단 변화를 계산할 수 있습니다.`
-              : `단·중기 점수가 낮아 성급한 물타기는 자제하고 선택 세션의 2차 지지선까지 대기하세요.`}
+              : `${escapeHtmlSafe(res.action)}`}
             ${partialWarn}
           </div>
         `;
@@ -4842,7 +4747,7 @@
               <span class="badge-tag ${res.long.tagCls}">${res.long.score}점 · ${res.long.tag}</span>
             </div>
             <div class="matrix-body">
-              <span>• 정기 적립(DCA) 배수: <strong style="color:var(--gold);">${res.long.targets.multiplier}</strong></span>
+              <span>• 정기매수 배정: <strong style="color:var(--gold);">${res.long.targets.multiplier}</strong></span>
               <span>• 1차 그물망 지정가 (-${res.long.targets.t1Pct}%): <strong>${fmtUsd(res.long.targets.t1Usd, res.dec)}</strong> (${fmtKrw(res.long.targets.t1Krw)})</span>
             </div>
           </div>
@@ -4851,15 +4756,15 @@
         <div class="card">
           <div class="card-header">
             <div class="card-title"><span>위험 제한 전 가격 점수 기준표</span></div>
-            <span class="badge-tag">현재 ${res.tier}등급</span>
+            <span class="badge-tag">점수 기준 ${res.verdict.priceTier} · 최종 ${res.tier}</span>
           </div>
           <div class="tier-grid">
-            <div class="tier-cell ${res.tier === 'SS' ? 'current' : ''}"><strong>SS (90↑)</strong>투매 최우선 35%</div>
-            <div class="tier-cell ${res.tier === 'S' ? 'current' : ''}"><strong>S (80~89)</strong>적극 매집 25%</div>
-            <div class="tier-cell ${res.tier === 'A' ? 'current' : ''}"><strong>A (67~79)</strong>분할 추매 18%</div>
-            <div class="tier-cell ${res.tier === 'B' ? 'current' : ''}"><strong>B (50~66)</strong>소액 적립 10%</div>
-            <div class="tier-cell ${res.tier === 'C' ? 'current' : ''}"><strong>C (36~49)</strong>진입 보류 0%</div>
-            <div class="tier-cell ${res.tier === 'D' ? 'current' : ''}"><strong>D (35↓)</strong>매수 중단·익절</div>
+            <div class="tier-cell ${res.verdict.priceTier === 'SS' ? 'current' : ''}"><strong>SS (90↑)</strong>투매 최우선 35%</div>
+            <div class="tier-cell ${res.verdict.priceTier === 'S' ? 'current' : ''}"><strong>S (80~89)</strong>적극 매집 25%</div>
+            <div class="tier-cell ${res.verdict.priceTier === 'A' ? 'current' : ''}"><strong>A (67~79)</strong>분할 추매 18%</div>
+            <div class="tier-cell ${res.verdict.priceTier === 'B' ? 'current' : ''}"><strong>B (50~66)</strong>소액 적립 10%</div>
+            <div class="tier-cell ${res.verdict.priceTier === 'C' ? 'current' : ''}"><strong>C (36~49)</strong>진입 보류 0%</div>
+            <div class="tier-cell ${res.verdict.priceTier === 'D' ? 'current' : ''}"><strong>D (35↓)</strong>신규 배정 0%</div>
           </div>
         </div>
       `;
@@ -4918,7 +4823,7 @@
     } else {
       const t = sObj.targets;
       targetsHtml = `
-        <li class="resist">• 권장 정기 적립식(DCA) 투입 배수: <strong style="color:var(--gold);">${t.multiplier}</strong>
+        <li class="resist">• 정기매수 배정: <strong style="color:var(--gold);">${t.multiplier}</strong>
           <span class="limit-krw-sub">사용자가 설정한 월 예산·예약금·위험 한도 반영</span>
         </li>
         <li>• 1차 장기 그물망 지정가 (-${t.t1Pct}%): <strong>${fmtUsd(t.t1Usd, res.dec)}</strong>
@@ -4927,9 +4832,9 @@
         <li>• 2차 깊은 조정 그물망 지정가 (-${t.t2Pct}%): <strong>${fmtUsd(t.t2Usd, res.dec)}</strong>
           <span class="limit-krw-sub">원화 환산 약 ${fmtKrw(t.t2Krw)}</span>
         </li>
-        <li class="resist">• 기관 평균 매입단가 방어선: <strong>${fmtUsd(t.instUsd, 0)}</strong>
+        ${t.instUsd>0 ? `<li class="resist">• 공시 평균 매입가: <strong>${fmtUsd(t.instUsd, 0)}</strong>
           <span class="limit-krw-sub">원화 환산 약 ${fmtKrw(t.instKrw)} (${sym === 'BTC' ? 'Strategy' : 'Bitmine'} 평단 기준)</span>
-        </li>
+        </li>` : ''}
       `;
     }
 
@@ -4961,29 +4866,29 @@
   // =========================================================
   function renderIntel() {
     const sym = state.asset;
-    const inst = state.inst;
 
-    document.getElementById('etf-date-badge').textContent=state.inst.isManual?'사용자 입력':'일별 자료';
+
+    document.getElementById('etf-date-badge').textContent='거래일 기준';
     for (const asset of ['BTC','ETH']) {
       const key=asset.toLowerCase(), data=etfSummary(asset), value=data.flow;
       const text=value===null?'미확인':(value>0?'+':'')+'$'+value.toFixed(1)+'M';
       document.getElementById('etf-'+key+'-val').textContent=text;
-      document.getElementById('etf-'+key+'-sub').textContent=[data.date,data.status,data.holiday?'미국 시장 휴장':'',data.manual?'사용자 입력':''].filter(Boolean).join(' · ');
+      document.getElementById('etf-'+key+'-sub').textContent=[data.date,data.status,data.holiday?'미국 시장 휴장':''].filter(Boolean).join(' · ');
       if(asset===sym) document.getElementById('acc-etf-preview').textContent=text;
     }
-    document.getElementById('etf-summary-note').textContent=state.inst.isManual?'거래일 기준 수동 입력': '미국 현물 ETF 일별 확인 자료 대기 · 기사 금액 제외';
+    document.getElementById('etf-summary-note').textContent='출처가 확인된 미국 거래일별 순유입만 점수에 반영합니다.';
     document.getElementById('deriv-card-title').innerText = `${sym} 파생상품 수급 & 온체인`;
     const fr = state.deriv[sym].funding;
-    const oi = state.deriv[sym].oi;
-    const oi24 = state.deriv[sym].oiChg24h;
+    const oi = isFresh(state.deriv[sym].oiAt,180000)?state.deriv[sym].oi:null;
+    const oi24 = isFresh(state.deriv[sym].historyAt,5*3600000)?state.deriv[sym].oiChg24h:null;
     const hasOi24 = typeof oi24 === 'number' && isFinite(oi24);
     const oiTileTag = hasOi24 ? `24h ${oi24 >= 0 ? '+' : ''}${oi24.toFixed(1)}%` : 'USDT';
     const oiTileFoot = hasOi24
-      ? (oi24 <= -3 ? 'OI 감소 · 레버리지 청산 해소' : oi24 >= 5 ? 'OI 급증 · 신규 포지션 유입' : 'OI 증감 안정 범위')
+      ? (oi24 <= -3 ? '미결제약정 감소' : oi24 >= 5 ? 'OI 급증 · 신규 포지션 유입' : 'OI 증감 안정 범위')
       : '실시간 파생 포지션 총액';
     const regimeBadge = document.getElementById('deriv-regime-badge');
     if (!isFresh(state.deriv[sym].fundingAt,180000)) { regimeBadge.innerText='수신 대기'; regimeBadge.className='badge-tag'; } else if (fr < 0) {
-      regimeBadge.innerText = '숏 과밀 · 반등 우호';
+      regimeBadge.innerText = '음의 펀딩';
       regimeBadge.className = 'badge-tag green';
     } else if (fr >= 0.04) {
       regimeBadge.innerText = '롱 레버리지 과열';
@@ -5000,28 +4905,29 @@
     }
 
     const tile4Label = sym === 'BTC' ? 'Mayer 배수 (200일선)' : 'ETH/BTC 상대강도';
-    const tile4Val = sym === 'BTC'
+    const tileReady=sym==='BTC'?hasClosedCandles(sym,'1d',200):isFresh(state.ethBtc.at);
+    const tile4Val = !tileReady?'수신 대기':sym === 'BTC'
       ? `${state.mayer.BTC.toFixed(2)}x`
       : `${state.ethBtc.ratio.toFixed(5)}`;
-    const tile4Foot = sym === 'BTC'
-      ? (state.mayer.BTC < 1.0 ? '200일선 하회 저평가' : '200일선 상회 추세')
+    const tile4Foot = !tileReady?'':sym === 'BTC'
+      ? (state.mayer.BTC < 1.0 ? '200일선 하회' : '200일선 상회 추세')
       : `24h 변동 ${state.ethBtc.chg >= 0 ? '+' : ''}${state.ethBtc.chg.toFixed(2)}%`;
 
     document.getElementById('deriv-grid').innerHTML = `
       <div class="sub-tile">
         <div class="sub-tile-top"><span>최근 선물 펀딩비</span><span>Binance</span></div>
         <div class="sub-tile-val" style="color:${fr < 0 ? 'var(--green)' : fr >= 0.04 ? 'var(--red)' : 'var(--text)'}">${isFresh(state.deriv[sym].fundingAt,180000)?fr.toFixed(4)+'%':'미확인'}</div>
-        <div class="sub-tile-foot">${fr < 0 ? '숏 스퀴즈 잠재 압력' : '정상 범위'}</div>
+        <div class="sub-tile-foot">최근 수신 시각 기준</div>
       </div>
       <div class="sub-tile">
         <div class="sub-tile-top"><span>선물 미결제약정 (OI)</span><span style="color:${hasOi24 ? (oi24 <= -3 ? 'var(--green)' : oi24 >= 5 ? 'var(--red)' : 'var(--text-sub)') : 'var(--text-sub)'}">${oiTileTag}</span></div>
-        <div class="sub-tile-val">${fmtCompactUsd(oi)}</div>
+        <div class="sub-tile-val">${oi===null?'수신 대기':fmtCompactUsd(oi)}</div>
         <div class="sub-tile-foot">${oiTileFoot}</div>
       </div>
       <div class="sub-tile">
         <div class="sub-tile-top"><span>BTC 멤풀 수수료</span><span>온체인</span></div>
-        <div class="sub-tile-val">${state.mempoolFee > 0 ? state.mempoolFee + ' sat/vB' : '--'}</div>
-        <div class="sub-tile-foot">${state.mempoolFee >= 25 ? '온체인 혼잡·활성 높음' : '네트워크 원활'}</div>
+        <div class="sub-tile-val">${isFresh(state.feeAt,180000) && state.mempoolFee > 0 ? state.mempoolFee + ' sat/vB' : '--'}</div>
+        <div class="sub-tile-foot">${isFresh(state.feeAt,180000)?'mempool.space 추정 수수료':'수신 대기'}</div>
       </div>
       <div class="sub-tile">
         <div class="sub-tile-top"><span>${tile4Label}</span><span>상대가치</span></div>
@@ -5041,58 +4947,28 @@
       document.getElementById('halving-pct').innerText = `진행률 ${state.halving.pct.toFixed(1)}%`;
     }
 
-    document.getElementById('inst-card-title').innerText = sym === 'BTC'
-      ? 'BTC 기관 부채·청산 모니터 (Strategy)'
-      : 'ETH 기관 부채·청산 모니터 (Bitmine)';
-    const syncBadge = document.getElementById('inst-sync-badge');
-    syncBadge.innerText = inst.isManual ? '수동 보정 적용중' : `SEC 공시 · ${sym === 'BTC' ? inst.mstrFilingDate : inst.bmnrFilingDate}`;
-
-    document.getElementById('inst-box-BTC').style.display = sym === 'BTC' ? 'block' : 'none';
-    document.getElementById('inst-box-ETH').style.display = sym === 'ETH' ? 'block' : 'none';
-
-    const btcP = isFresh(state.quoteTimes.BTC.usd)?state.prices.BTC.usd:null;
-    const mstrValB = (inst.mstrBtc * btcP) / 1e9;
-    const mstrCostB = (inst.mstrBtc * inst.mstrAvgCost) / 1e9;
-    const mstrPnlPct = mstrCostB > 0 ? ((mstrValB - mstrCostB) / mstrCostB) * 100 : 0;
-    const mstrNetDebtB = Math.max(0.01, inst.mstrDebtB - inst.mstrCashB);
-    const mstrCov = mstrValB / mstrNetDebtB;
-
-    document.getElementById('mstr-holdings').innerText = `${inst.mstrBtc.toLocaleString()} BTC ($${inst.mstrAvgCost.toLocaleString()})`;
-    document.getElementById('mstr-val-pnl').innerText = `$${mstrValB.toFixed(1)}B (${mstrPnlPct >= 0 ? '+' : ''}${mstrPnlPct.toFixed(1)}%)`;
-    document.getElementById('mstr-net-debt').innerText = `$${(inst.mstrDebtB - inst.mstrCashB).toFixed(2)}B`;
-    const mCovEl = document.getElementById('mstr-coverage');
-    mCovEl.innerText = `${mstrCov.toFixed(1)}x`;
-    mCovEl.style.color = mstrCov >= 2.5 ? 'var(--green)' : mstrCov >= 1.5 ? 'var(--gold)' : 'var(--red)';
-    document.getElementById('mstr-risk-badge').innerText = mstrCov >= 2.5 ? '재무 안전' : '변동성 주의';
-    document.getElementById('mstr-sec-link').href = safeNewsLink(inst.mstrSecUrl) || 'https://www.sec.gov/edgar/browse/?CIK=0001050446';
-
-    const ethP = isFresh(state.quoteTimes.ETH.usd)?state.prices.ETH.usd:null;
-    const bmnrValB = (inst.bmnrEth * ethP) / 1e9;
-    const bmnrCostB = (inst.bmnrEth * inst.bmnrAvgCost) / 1e9;
-    const bmnrPnlPct = bmnrCostB > 0 ? ((bmnrValB - bmnrCostB) / bmnrCostB) * 100 : 0;
-    document.getElementById('bmnr-holdings').innerText = `${inst.bmnrEth.toLocaleString()} ETH ($${inst.bmnrAvgCost.toLocaleString()})`;
-    document.getElementById('bmnr-val-pnl').innerText = `$${bmnrValB.toFixed(2)}B (${bmnrPnlPct >= 0 ? '+' : ''}${bmnrPnlPct.toFixed(1)}%)`;
-    document.getElementById('bmnr-net-debt').innerText = `$${inst.bmnrDebtB.toFixed(2)}B / $${inst.bmnrCashB.toFixed(2)}B`;
-    document.getElementById('bmnr-coverage').innerText = inst.bmnrCashB >= inst.bmnrDebtB ? '순현금 초과유동성' : `${(bmnrValB / Math.max(0.01, inst.bmnrDebtB)).toFixed(1)}x 커버`;
-    document.getElementById('bmnr-sec-link').href = safeNewsLink(inst.bmnrSecUrl) || 'https://www.sec.gov/edgar/browse/?CIK=0001829311';
-
-    const instPrevEl = document.getElementById('acc-inst-preview');
-    if (instPrevEl) {
-      if (sym === 'BTC') {
-        instPrevEl.innerText = `MSTR ${mstrCov.toFixed(1)}x 커버`;
-      } else {
-        instPrevEl.innerText = `BMNR $${bmnrValB.toFixed(1)}B 자산`;
-      }
+    const btc = sym === 'BTC', prefix = btc ? 'mstr' : 'bmnr';
+    document.getElementById('inst-card-title').textContent = btc ? 'Strategy (MSTR) 공시' : 'BitMine (BMNR) 공시';
+    const filing = document.getElementById('inst-filing-values');
+    filing.replaceChildren();
+    for (const [field,label,unit] of [[btc?'Btc':'Eth','보유량',sym],['AvgCost','평균 매입가','USD'],['CashB','현금','십억 USD'],['DebtB','총부채','십억 USD']]) {
+      const key = prefix + field, source = state.instSource.fieldSources?.[key];
+      if (!source?.date || !/^https:\/\/www\.sec\.gov\/Archives\//.test(source.url) || !Number.isFinite(state.instSource[key])) continue;
+      const row=document.createElement('p'), link=document.createElement('a');
+      row.textContent=label+' '+state.instSource[key].toLocaleString('ko-KR')+' '+unit+' · ';
+      link.href=source.url;link.target='_blank';link.rel='noopener';link.textContent=source.date+' 공시 ↗';
+      row.append(link);filing.append(row);
     }
-    for (const [prefix,asset,price] of [['mstr','BTC',btcP],['bmnr','ETH',ethP]]) {
-      const fields=[prefix+(asset==='BTC'?'Btc':'Eth'),prefix+'AvgCost',prefix+'CashB',prefix+'DebtB'];
-      const known=fields.every(k=>Number.isFinite(state.instSource[k]));
-      if (!known || !price) {
-        for (const id of ['val-pnl','coverage',...(!known?['holdings','net-debt']:[])]) document.getElementById(prefix+'-'+id).textContent='데이터 미확인';
-        if (prefix==='mstr') document.getElementById('mstr-risk-badge').textContent='판정 대기';
-        if (sym===asset && instPrevEl) instPrevEl.textContent='자료 미확인';
-      }
-    }
+    const count=filing.childElementCount;
+    const filingInfo=state.instSource.latestFilings?.[prefix];
+    document.getElementById('acc-inst-preview').textContent=count?'확인된 항목 '+count+'개':'원문 확인 대기';
+    document.getElementById('inst-sync-badge').textContent='SEC';
+    if (!count) filing.textContent='보유량과 매입단가는 해당 공시에서 검증한 항목만 표시합니다.';
+    const filingLink=document.getElementById('inst-filing-link');
+    const hasFiling=filingInfo?.date && /^https:\/\/www\.sec\.gov\/Archives\//.test(filingInfo.url);
+    filingLink.textContent=hasFiling?filingInfo.date+' 제출 8-K 원문 ↗':'SEC 공시 목록 ↗';
+    filingLink.href=hasFiling?filingInfo.url:'https://www.sec.gov/edgar/browse/?CIK='+(btc?'0001050446':'0001829311');
+
   }
 
   // =========================================================
@@ -6981,76 +6857,6 @@
     }
   }
 
-  function syncInstInputs() {
-    const sym = state.asset;
-    document.getElementById('inst-edit-title').innerText = sym === 'BTC'
-      ? 'Strategy (MSTR) & ETF 수급 보정'
-      : 'Bitmine (BMNR) & ETF 수급 보정';
-    document.getElementById('inst-form-BTC').style.display = sym === 'BTC' ? 'block' : 'none';
-    document.getElementById('inst-form-ETH').style.display = sym === 'ETH' ? 'block' : 'none';
-
-    document.getElementById('input-mstr-btc').value = state.instSource.mstrBtc ?? '';
-    document.getElementById('input-mstr-avg').value = state.instSource.mstrAvgCost ?? '';
-    document.getElementById('input-mstr-debt').value = state.instSource.mstrDebtB ?? '';
-    document.getElementById('input-mstr-cash').value = state.instSource.mstrCashB ?? '';
-    document.getElementById('input-etf-btc').value = state.instSource.btcEtfFlowM ?? '';
-    document.getElementById('input-etf-date-btc').value = state.instSource.btcEtfDate || state.instSource.etfDate || '';
-    document.getElementById('input-filing-date-btc').value = state.instSource.mstrFilingDate || '';
-
-    document.getElementById('input-bmnr-eth').value = state.instSource.bmnrEth ?? '';
-    document.getElementById('input-bmnr-avg').value = state.instSource.bmnrAvgCost ?? '';
-    document.getElementById('input-bmnr-debt').value = state.instSource.bmnrDebtB ?? '';
-    document.getElementById('input-bmnr-cash').value = state.instSource.bmnrCashB ?? '';
-    document.getElementById('input-etf-eth').value = state.instSource.ethEtfFlowM ?? '';
-    document.getElementById('input-etf-date-eth').value = state.instSource.ethEtfDate || state.instSource.etfDate || '';
-    document.getElementById('input-filing-date-eth').value = state.instSource.bmnrFilingDate || '';
-  }
-
-  function saveManualInstData() {
-    const sym = state.asset.toLowerCase();
-    const prefix = sym === 'btc' ? 'mstr' : 'bmnr';
-    const qtySuffix = sym === 'btc' ? 'Btc' : 'Eth';
-    const numeric = id => {
-      const value = document.getElementById(id).value;
-      return value !== '' && Number.isFinite(Number(value)) ? Number(value) : null;
-    };
-    const updated = {
-      ...state.instSource,
-      [prefix + qtySuffix]: numeric(`input-${prefix}-${sym}`),
-      [prefix + 'AvgCost']: numeric(`input-${prefix}-avg`),
-      [prefix + 'DebtB']: numeric(`input-${prefix}-debt`),
-      [prefix + 'CashB']: numeric(`input-${prefix}-cash`),
-      [prefix + 'FilingDate']: document.getElementById(`input-filing-date-${sym}`).value,
-      [sym + 'EtfFlowM']: numeric(`input-etf-${sym}`),
-      [sym + 'EtfDate']: document.getElementById(`input-etf-date-${sym}`).value,
-      isManual: true
-    };
-    const tradeDay=updated[sym+'EtfDate'], flow=updated[sym+'EtfFlowM'];
-    if (flow!=null && (!state.usCalendar?.sessions.some(x=>x.day===tradeDay && x.close<=Date.now()))) {
-      showToast('ETF 거래일은 확인된 미국 장 마감일을 선택하세요');return;
-    }
-    const history={...updated.etfHistory?.[sym]};
-    if (tradeDay && flow!=null) history[tradeDay]=flow;
-    else if (tradeDay) delete history[tradeDay];
-    updated.etfHistory={...updated.etfHistory,[sym]:history};
-    try { localStorage.setItem(LS_KEYS.INST_MANUAL, JSON.stringify(updated)); }
-    catch (e) { showToast('기관 수치를 저장하지 못했습니다'); return; }
-    state.instSource = updated;
-    state.inst = { ...DEFAULT_INST, ...Object.fromEntries(Object.entries(updated).filter(([, value]) => value !== null)), isManual:true };
-    renderIntel();
-    renderStrategy();
-    showToast('기관·ETF 수급 수치가 반영되었습니다');
-  }
-
-  function resetToAutoInstData() {
-    try { localStorage.removeItem(LS_KEYS.INST_MANUAL); }
-    catch (e) { showToast('수동 입력을 해제하지 못했습니다'); return; }
-    state.instSource = {};
-    state.inst = { ...DEFAULT_INST };
-    fetchAutoInstData();
-    showToast('자동 공시 데이터 조회를 시작했습니다');
-  }
-
   function updateSyncTime() {
     const lastQuote = Math.max(0, ...Object.values(state.quoteTimes).flatMap(times => [times.krw || 0, times.usd || 0]));
     const d = new Date(lastQuote);
@@ -7066,7 +6872,6 @@
     renderStrategy();
     renderIntel();
     renderPositionPnL();
-    syncInstInputs();
     checkAlerts();
   }
 
@@ -7079,7 +6884,7 @@
       fetchMarketPrices(),
       fetchKlinesForActive(),
       fetchMultiHorizonData(),
-      fetchDerivativesAndOnchain()
+      fetchDerivativesAndOnchain(), fetchAutoInstData()
     ]);
     if (!silent) showToast('동기화 요청 종료 · 지표별 수신 상태를 확인하세요');
   }
@@ -7245,22 +7050,19 @@
     const oi = strat.sources.oi;
     const news = computeNewsSentimentScore(sym);
     const pf = computePortfolioSummary(sym);
-    const otherSym = sym === 'BTC' ? 'ETH' : 'BTC';
-    const otherPf = computePortfolioSummary(otherSym);
-
     // 1. Market & Flow Summary
     const marketBullets = [
       `현재 시세: <strong>${fmtKrw(p.krw)}</strong> (${fmtUsd(p.usd, dec)} · 24h ${p.chg >= 0 ? '+' : ''}${(p.chg || 0).toFixed(2)}%) · 김프 <strong>${p.kimp === null ? '미확인' : (p.kimp >= 0 ? '+' : '') + p.kimp.toFixed(2) + '%'}</strong>`,
       `모멘텀·심리: 일봉 RSI <strong>${rsi1d}</strong> · 4시간 RSI <strong>${rsi4h}</strong> · 공포·탐욕 <strong>${strat.sources.fearGreed === null ? '미확인' : `${fngObj.val} (${escapeHtmlSafe(fngObj.cls)})`}</strong>`,
       `기관·파생 수급: ${sym} 현물 ETF <strong>${etfM === null ? '미확인' : '$' + etfM.toFixed(1) + 'M'}</strong> · 최근 펀딩비 <strong>${fr === null ? '미확인' : fr.toFixed(4) + '%'}</strong>${oi > 0 ? ` · OI ${fmtCompactUsd(oi)}` : ''}`,
-      `1군 매체 뉴스(24h): 총 ${news.shortCnt}건 (호재 ${news.bull24h} · 리스크 ${news.bear24h} · 거시 ${news.macro24h} · 기타 ${news.shortCnt-news.bull24h-news.bear24h-news.macro24h}) — 뉴스 점수 ${news.shortCnt?news.shortFactor+'/10점':'미확인'}`
+      `최근 24시간 관련 뉴스 · 총 ${news.shortCnt}건 (호재 ${news.bull24h} · 리스크 ${news.bear24h} · 거시 ${news.macro24h} · 기타 ${news.shortCnt-news.bull24h-news.bear24h-news.macro24h}) — 뉴스 점수 ${news.shortCnt?news.shortFactor+'/10점':'미확인'}`
     ];
 
     // 2. Multi-Horizon Quant Verdict & Allocation
     const quantBullets = [
-      `종합 판정: <strong>${strat.tier}등급 (${strat.total}점)</strong> — ${escapeHtmlSafe(strat.headline)}`,
+      `가격·펀더멘털 <strong>${strat.total}점</strong> · 위험 제한 적용 후 <strong>${strat.tier}</strong>`,
       `시계열 점수: 단기(1주) <strong>${strat.short.score}점(${strat.short.tag})</strong> · 중기(2달) <strong>${strat.mid.score}점(${strat.mid.tag})</strong> · 장기(사이클) <strong>${strat.long.score}점(${strat.long.tag})</strong>`,
-      `가용 현금 배분: 총 투입 <strong>${strat.deployTotal}%</strong> (단기 ${strat.allocShort}% · 중기 ${strat.allocMid}% · 장기 ${strat.allocLong}% · 현금대기 ${strat.allocCash}%)`,
+      `가용 현금 배분: 총 투입 <strong>${strat.deployTotal}%</strong> (단기 ${strat.allocShort}% · 중기 ${strat.allocMid}% · 장기 ${strat.allocLong}% · 해당 자산 미배정 ${strat.allocCash}%)`,
       `핵심 매수 타점: 단기 1차 <strong>${fmtKrw(strat.short.targets.t1Krw)}</strong> (${fmtUsd(strat.short.targets.t1Usd, dec)}) / 중기 1차 <strong>${fmtKrw(strat.mid.targets.t1Krw)}</strong> (${fmtUsd(strat.mid.targets.t1Usd, dec)})`
     ];
 
@@ -7285,39 +7087,12 @@
         `통합 평단가${partLabel}: <strong>${fmtKrw(pf.unifiedAvgKrw)}</strong> (${fmtUsd(pf.unifiedAvgUsd, dec)}${estLabel}) · 현재 평가손익률 <strong style="color:${pnlPct >= 0 ? 'var(--green)' : 'var(--red)'};">${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%</strong>`
       );
 
-      if (pnlPct < -2.0) {
-        if (strat.allocation.extra > 0) {
-          portfolioBullets.push(
-            `맞춤 액션 [분할 물타기 유효]: 현재가가 평단 대비 ${Math.abs(pnlPct).toFixed(1)}% 하회 중이며 중·장기 점수가 우호적입니다. 권장 현금 투입(${strat.deployTotal}%)을 중기 1·2차 지정가(${fmtKrw(strat.mid.targets.t1Krw)} ~ ${fmtKrw(strat.mid.targets.t2Krw)})에 분할 배치해 평단을 낮추세요.`
-          );
-        } else {
-          portfolioBullets.push(
-            `맞춤 액션 [성급한 물타기 자제]: 평단 대비 ${Math.abs(pnlPct).toFixed(1)}% 손실권이나 단·중기 추세 점수가 낮습니다. 1차 지지선 추격 매수를 피하고 중기 2차(${fmtKrw(strat.mid.targets.t2Krw)}) 또는 장기 1차(${fmtKrw(strat.long.targets.t1Krw)})까지 대기하세요.`
-          );
-        }
-      } else if (pnlPct > 5.0) {
-        portfolioBullets.push(
-          `맞춤 액션 [수익 방어·추격 자제]: 통합 평단 대비 +${pnlPct.toFixed(1)}% 수익 구간입니다. 무리한 평단 상승(불타기)은 자제하고 장기 적립 배수(${strat.long.targets.multiplier}) 또는 눌림목 지정가만 유지하세요.`
-        );
-      } else {
-        portfolioBullets.push(
-          `맞춤 액션 [본전권 균형 관리]: 통합 평단 부근(±5% 이내)에서 등락 중입니다. 단기 저항선(${fmtKrw(strat.short.targets.resKrw)}) 돌파 여부를 확인하며 배분 비율대로만 소액 대응하세요.`
-        );
-      }
-    } else {
-      portfolioBullets.push(
-        `맞춤 액션 [신규·미입력 안내]: [내 자산] 탭에서 업비트·빗썸 평단가를 입력하면 물타기 인하율과 손익분기점 시뮬레이션이 자동 연동됩니다. 현재는 ${strat.deployTotal > 0 ? `권장 비중(${strat.deployTotal}%) 분할 진입` : '현금 100% 관망'}이 유리합니다.`
-      );
-    }
-
-    if (otherPf.totalQty > 0) {
-      portfolioBullets.push(
-        `교차 자산 참고(${otherSym}): 보유 ${fmtCoinQty(otherPf.totalQty, otherSym)} ${otherSym}${otherPf.unifiedAvgKrw > 0 ? ` · 통합 평단 ${fmtKrw(otherPf.unifiedAvgKrw)}` : ' (평단 미입력)'}`
-      );
+    } else if (pf.totalQty > 0) {
+      portfolioBullets.push('매수 평단을 입력하면 보유분의 평가손익을 계산합니다.');
     }
 
     // 4. Risk Checklist
-    const risks = [...strat.verdict.reasons];
+    const risks = [];
     if (pf.status === 'partial') {
       risks.push(`데이터 보완 필요: ${pf.missingAvgLabels.join(', ')}의 평단가가 비어 있어 미입력 수량(${fmtCoinQty(pf.unknownQty, sym)} ${sym})은 평단 계산에서 제외되었습니다.`);
     }
@@ -7333,12 +7108,7 @@
     if (etfM < -100) {
       risks.push(`기관 ETF 순유출: 최근 ${sym} 현물 ETF에서 $${Math.abs(etfM).toFixed(1)}M 순유출이 발생해 단기 반등 탄력이 제한될 수 있습니다.`);
     }
-    if ([strat.sources.funding, strat.sources.kimp, strat.sources.etfM, strat.sources.news].some(value => value === null)) {
-      risks.push('일부 수급·뉴스 입력의 확인 자료가 부족합니다. 전략 탭의 수신 상태를 확인해 주세요.');
-    }
-    risks.push('신뢰도 '+strat.confidence+'점 · 검증된 위험 점수 '+(strat.risk.score??'미확인')+' · '+strat.action);
-
-
+    risks.push('시세 지연, 공식 사고 확인 또는 포트폴리오 변경 시 다시 계산하세요.');
     return {
       sym,
       strat,
@@ -7364,7 +7134,7 @@
 
     const hasKey = Boolean(getStoredGeminiKey());
     const saved = state.briefingCache?.[sym];
-    const cached = saved?.snapshot?.version===3 && typeof saved.quantText==='string' && saved.quantText && typeof saved.text==='string' && saved.text ? saved : null;
+    const cached = saved?.snapshot?.version===4 && typeof saved.quantText==='string' && saved.quantText && typeof saved.text==='string' && saved.text ? saved : null;
 
     if (gemBtn && !state.briefingBusy) {
       gemBtn.innerText = hasKey ? '✨ Gemini AI 심층 브리핑' : '✨ Gemini AI 브리핑 (키 필요)';
@@ -7392,10 +7162,10 @@
       return;
     }
     if (cached?.quantText && cached?.text) {
-      if (metaEl) metaEl.textContent='저장된 스냅샷 · '+cached.generatedAt+' KST';
+      if (metaEl) metaEl.textContent='★ Gemini가 고른 핵심 · '+cached.generatedAt+' KST 기준';
       bodyEl.replaceChildren();
       const block=document.createElement('div');block.style.whiteSpace='pre-line';
-      block.textContent=cached.quantText+'\n\nGemini 주요 해석\n'+cached.text;
+      block.textContent=cached.quantText;
       bodyEl.append(block);state._lastPlainBriefing=block.textContent;return;
     }
     const snap = state.pinnedBrief?.[sym] || captureBriefing(sym,strat,Date.now());
@@ -7472,7 +7242,7 @@
       if (!Array.isArray(selected)||selected.length!==sections.length||selected.some((i,k)=>!Number.isInteger(i)||i<0||i>=sections[k].lines.length)) throw Error('응답을 스냅샷과 대조할 수 없습니다. 로컬 브리핑을 확인하세요.');
       const replyText=sections.map((sec,k)=>sec.title+' · '+sec.lines[selected[k]]).join('\n');
       const stamp=new Date(snapshot.at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'});
-      state.briefingCache[sym]={model:GEMINI_MODEL,generatedAt:stamp,snapshot:{version:3,at:snapshot.at},quantText:sections.map(sec=>sec.title+'\n'+sec.lines.join('\n')).join('\n\n'),text:replyText};
+      state.briefingCache[sym]={model:GEMINI_MODEL,generatedAt:stamp,snapshot:{version:4,at:snapshot.at},quantText:sections.map((sec,k)=>sec.title+'\n'+sec.lines.map((line,i)=>i===selected[k]?'★ '+line:line).join('\n')).join('\n\n'),text:replyText};
 
       try {
         localStorage.setItem(LS_KEYS.BRIEFING_CACHE, JSON.stringify(state.briefingCache));
@@ -7831,6 +7601,7 @@
         !hasClosedCandles(sym, tf, 1)));
       if (due) fetchMultiHorizonData();
     }, 30000);
+    setInterval(fetchAutoInstData, 900000);
     setInterval(fetchFnGBTC, 3600000);
   })();
 </script>
