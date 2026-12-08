@@ -8,6 +8,7 @@ on:
     paths:
       - '.github/workflows/update-sec.yml'
       - 'scripts/collect_institutional.py'
+      - 'scripts/etf_flows.py'
 permissions:
   contents: write
 jobs:

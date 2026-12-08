@@ -2839,7 +2839,7 @@
       tip: '실전 해석: AI 추매전략이 제안한 1차·2차 지정가 타점을 목표가로 등록해 두면 매수 타이밍을 놓치지 않을 수 있습니다.'
     },
     news_sent: {
-      title: '1군 매체 뉴스 센티먼트 (가중 분석)',
+      title: '관련 뉴스 센티먼트 (가중 분석)',
       desc: 'CoinDesk, Cointelegraph, Decrypt, The Block 등 1군 매체 기사의 호재·악재 키워드 강도(+3~-3), 발행 경과 시간 감쇠, 다매체 합의도를 순수 JS로 점수화해 단기(10점)·중기(4점) 전략에 반영합니다.',
       tip: '실전 해석: 기술적 과매도 구간에서도 해킹·대규모 ETF 순유출 등 펀더멘털 악재 뉴스가 동반될 때는 무리한 추매를 걸러내는 리스크 필터로 작동합니다.'
     },
@@ -4058,13 +4058,13 @@
   function computeNewsSentimentScore(sym) {
     const byEvent = new Map();
     const feed = dashboard.data;
-    if (feed && isFresh(feed.attemptAt,7200000) && Object.values(feed.sources).some(src=>src.ok)) {
+    if (feed) {
       for (const article of feed.items) {
-        if (!(article.assets.includes(sym)||article.assets.includes('COMMON'))) continue;
+        if (article.kind==='notice' || !(article.assets.includes(sym)||article.assets.includes('COMMON'))) continue;
         if (!byEvent.has(article.eventId)) byEvent.set(article.eventId, {isBtc:true,isEth:true,pubMs:article.publishedAt,titleEn:article.title,source:article.source});
       }
     }
-    const items = byEvent.size ? [...byEvent.values()] : (state.newsItems || []);
+    const items = feed ? [...byEvent.values()] : (state.newsItems || []);
     const now = Date.now();
     let shortWeightedSum = 0, midWeightedSum = 0;
     let shortCnt = 0, midCnt = 0;
@@ -4265,7 +4265,7 @@
     const shortNewsNote = (news.shortCnt > 0 && s5_news <= 2)
       ? ' ⚠️ 최근 24h 악재 뉴스 비중이 높아 낙폭 과대 추매는 신중히 접근하세요.'
       : (news.shortCnt > 0 && s5_news >= 8)
-        ? ' 📰 최근 24h 1군 매체 뉴스 심리가 반등에 우호적입니다.'
+        ? ' 📰 최근 24h 관련 뉴스 심리가 반등에 우호적입니다.'
         : '';
     const shortTargets = {
       t1Usd: p.usd * (1 - sD1),
@@ -4565,7 +4565,7 @@
           { name: '2. 4H 볼린저밴드 · 거래량 · 24h 레인지', help: 'ma', score: s2_bb, max: 22, desc: `4H 하단 ${fmtUsd(bb4L || 0, dec)}${isVolSurge ? ' · 거래량급증(+)' : ''}${rangePos !== null ? ` · 24h위치 ${Math.round(rangePos * 100)}%` : ''} · 저항 ${fmtUsd(resist4h, dec)}` },
           { name: '3. 파생 수급 (최근 펀딩비 & 미결제약정·OI추이)', help: 'funding', score: s3_fr, max: 23, desc: !hasFunding ? '펀딩비 미수신 또는 지연' : `최근 펀딩비 ${fr >= 0 ? '+' : ''}${fr.toFixed(4)}%${oiShortNote}` },
           { name: '4. 실시간 김프 역프/안정 수급', help: 'kimp', score: s4_kimp, max: 15, desc: kimp === null ? '김프 미수신 또는 시세 시차 초과' : `국내외 가격 괴리율 ${kimp >= 0 ? '+' : ''}${kimp.toFixed(2)}%` },
-          { name: '5. 1군 매체 뉴스 센티먼트 (24h)', help: 'news_sent', score: s5_news, max: 10, desc: news.shortDesc }
+          { name: '5. 관련 뉴스 센티먼트 (24h)', help: 'news_sent', score: s5_news, max: 10, desc: news.shortDesc }
         ],
         targets: shortTargets
       },
@@ -4876,7 +4876,7 @@
       document.getElementById('etf-'+key+'-sub').textContent=[data.date,data.status,data.holiday?'미국 시장 휴장':''].filter(Boolean).join(' · ');
       if(asset===sym) document.getElementById('acc-etf-preview').textContent=text;
     }
-    document.getElementById('etf-summary-note').textContent='출처가 확인된 미국 거래일별 순유입만 점수에 반영합니다.';
+    document.getElementById('etf-summary-note').textContent='Farside와 CryptoETF.today 공개 사본을 대조합니다. 금액은 백만 USD 단위의 잠정 집계입니다.';
     document.getElementById('deriv-card-title').innerText = `${sym} 파생상품 수급 & 온체인`;
     const fr = state.deriv[sym].funding;
     const oi = isFresh(state.deriv[sym].oiAt,180000)?state.deriv[sym].oi:null;
@@ -7103,7 +7103,7 @@
       risks.push(`선물 롱 과열: 최근 펀딩비(+${fr.toFixed(4)}%)가 높아 단기 롱 청산 변동성에 유의하세요.`);
     }
     if (news.shortCnt > 0 && news.shortFactor <= 3) {
-      risks.push(`뉴스 리스크 우위: 최근 24시간 1군 매체 내 규제·유출·하방 관련 기사 비중이 높으니 지정가 간격을 넓히세요.`);
+      risks.push(`뉴스 리스크 우위: 최근 24시간 수집 기사 중 규제·유출·하방 관련 기사 비중이 높으니 지정가 간격을 넓히세요.`);
     }
     if (etfM < -100) {
       risks.push(`기관 ETF 순유출: 최근 ${sym} 현물 ETF에서 $${Math.abs(etfM).toFixed(1)}M 순유출이 발생해 단기 반등 탄력이 제한될 수 있습니다.`);
@@ -7483,11 +7483,15 @@
       counts.set(label,(counts.get(label)||0)+1);
     }
     document.getElementById('dashboard-coverage').textContent=status+' · 사건 '+selected.length+'건 '+[...counts].map(([k,v])=>k+' '+v).join(' / ');
-    const fallback = data.items.length ? '이 기간에 표시할 소식이 없습니다.' : '수집된 자료가 없습니다.';
+    const fallback = !data.items.length
+      ? (Object.values(data.sources).some(src=>src.ok)?'수집된 자료가 없습니다.':'뉴스 수집 실패 · 기사 수를 확인할 수 없습니다.')
+      : '선택한 기간과 필터에 해당하는 소식이 없습니다.';
     [['home-news-list', homeGroups.slice(0, 3)], ['dashboard-news-list', selected.slice(0, dashboard.limit)]].forEach(([id, list]) => {
       const el = document.getElementById(id);
       const open = new Set([...el.querySelectorAll('[open][data-event]')].map(item => item.dataset.event));
-      el.innerHTML = list.length ? list.map(dashboardEventMarkup).join('') : `<p class="dashboard-meta">${fallback}</p>`;
+      const empty = data.items.length && !first && (id==='home-news-list' || period==='new')
+        ? '지난 방문 이후 새 소식이 없습니다. 뉴스 탭에서 기간을 바꾸면 이전 기사를 볼 수 있습니다.' : fallback;
+      el.innerHTML = list.length ? list.map(dashboardEventMarkup).join('') : `<p class="dashboard-meta">${empty}</p>`;
       el.querySelectorAll('[data-event]').forEach(item => { item.open = open.has(item.dataset.event); });
     });
     document.getElementById('dashboard-more').hidden = selected.length <= dashboard.limit;
@@ -7523,14 +7527,20 @@
 
   function readableNewsSnapshot(incoming) {
     if (incoming?.version !== 1 || !Array.isArray(incoming.items) || !incoming.sources ||
+        typeof incoming.sources !== 'object' || Array.isArray(incoming.sources) ||
+        !Object.values(incoming.sources).every(src=>src && typeof src.ok==='boolean') ||
         !Number.isFinite(incoming.attemptAt) || incoming.attemptAt > Date.now() + 300000) {
       throw Error('Invalid market news');
     }
-    incoming.items = incoming.items.filter(item => item && item.id && item.eventId &&
+    const items = incoming.items.filter(item => item && item.id && item.eventId &&
       typeof item.title === 'string' && typeof item.source === 'string' && typeof item.url === 'string' &&
       Number.isFinite(item.publishedAt) && Number.isFinite(item.modifiedAt) && Number.isFinite(item.changedAt) &&
       Array.isArray(item.assets));
-    return incoming;
+    if (incoming.items.length!==items.length) throw Error('뉴스 항목 형식 오류');
+    if (!items.length && dashboard.data?.items.length && !Object.values(incoming.sources).some(src=>src.ok)) {
+      return {...incoming,items:dashboard.data.items};
+    }
+    return {...incoming,items};
   }
 
   async function refreshDashboardNews() {
@@ -7555,6 +7565,7 @@
       dashboard.loading = false;
     }
     renderDashboardNews(false);
+    renderStrategy();
     if (!dashboard.fetchFailed && Object.values(dashboard.data.sources).some(source => source.ok)) {
       try {
         const latest = Number(localStorage.getItem(DASHBOARD_VISIT_KEY)) || 0;

@@ -187,7 +187,16 @@ function strategyDetails(sym,res) {
       const prev=days.at(-2);
       if (prev) staking.push(prev[0]+' 대비 대기량 변화 · 진입 '+n(queue.entryEth-prev[1].entryEth,0)+' ETH / 출금 '+n(queue.exitEth-prev[1].exitEth,0)+' ETH');
     }
-    if (queue?.collectedAt) staking.push('Validator Queue 수집 '+queue.collectedAt.slice(0,16)+' UTC · '+(queue.status==='ok' && isFresh(Date.parse(queue.collectedAt),2*86400000)?'수집 정상':'마지막 정상값')+' · 네트워크 진입 '+n(queue.entryEth,0)+' ETH ('+queue.entryWait+') / 출금 '+n(queue.exitEth,0)+' ETH ('+queue.exitWait+') · 네트워크 APR '+n(queue.networkApr)+'% · 네트워크 예치 비율 '+n(queue.stakingPercent)+'%');
+    if (queue?.collectedAt) {
+      const queueRates=[['networkApr','네트워크 APR'],['stakingPercent','네트워크 예치 비율']]
+        .filter(([key])=>Number.isFinite(queue[key])).map(([key,label])=>{
+          const at=queue[key+'At']||queue.collectedAt;
+          return label+' '+n(queue[key])+'%'+(at!==queue.collectedAt?' ('+at.slice(0,10)+' 확인)':'');
+        });
+      staking.push(['Validator Queue 수집 '+queue.collectedAt.slice(0,16)+' UTC',
+        queue.status==='ok' && isFresh(Date.parse(queue.collectedAt),2*86400000)?'수집 정상':'마지막 정상값',
+        '네트워크 진입 '+n(queue.entryEth,0)+' ETH ('+queue.entryWait+') / 출금 '+n(queue.exitEth,0)+' ETH ('+queue.exitWait+')',...queueRates].join(' · '));
+    }
     const split=p.entryPending!=null && p.entryPending<=pf.totalPendingQty;
     staking.push('보유 '+n(pf.totalQty,6)+' ETH · 예치 '+n(active,6)+' ETH · 대기 합계 '+n(pf.totalPendingQty,6)+' ETH'+(pf.totalQty?' · 스테이킹 비율 '+n(active/pf.totalQty*100)+'%':''));
     if (split) staking.push('신청 대기 '+n(p.entryPending,6)+' ETH · 언스테이킹 대기 '+n(pf.totalPendingQty-p.entryPending,6)+' ETH');
@@ -243,7 +252,7 @@ function captureBriefing(sym,strat,at) {
   const snapshot={at,sym,sections,publicChoices,prices:{...state.prices,[sym]:{...state.prices[sym],kimp:strat.sources.kimp}},fx:state.usdtKrw,
     rsi:[state.rsi1d[sym],state.rsi4h[sym]],mayer:state.mayer[sym],strat,portfolio:r.pf,
     indicators:{sma:strategyDailyAverages(sym),funding:state.fundingHistory?.[sym],network:state.autoNetwork,etf:etfSummary(sym),sentiment:strat.sources.fearGreed},
-    fxAt:state.fxAt,portfolioOther:computePortfolioSummary(sym==='ETH'?'BTC':'ETH'),quoteTimes:state.quoteTimes,headlines:(dashboard.data?.items||[]).filter(it=>it.assets.includes(sym)||it.assets.includes('COMMON')).slice(0,5).map(it=>({source:it.source,title:it.title.slice(0,240)}))};
+    fxAt:state.fxAt,portfolioOther:computePortfolioSummary(sym==='ETH'?'BTC':'ETH'),quoteTimes:state.quoteTimes,headlines:(dashboard.data?.items||[]).filter(it=>isFresh(it.publishedAt,7*86400000) && (it.assets.includes(sym)||it.assets.includes('COMMON'))).slice(0,5).map(it=>({source:it.source,title:it.title.slice(0,240)}))};
   return QuantV3.freeze(JSON.parse(JSON.stringify(snapshot)));
 }
 function etfSummary(sym, now=Date.now()) {
@@ -257,6 +266,8 @@ function etfSummary(sym, now=Date.now()) {
   const dated=src[key+'EtfDate'] || src.etfDate;
   const amount=src[key+'EtfFlowM'];
   if (src.etfStatus==='verified' && dated && Number.isFinite(amount)) values[dated]=amount;
+  const check=src.etfChecks?.[key];
+  for (const day of check?.disputed || []) delete values[day];
   const item=[...closed].reverse().find(x=>Number.isFinite(values[x.day]));
   const dates=item?closed.filter(x=>x.day<=item.day).reverse():[];
   const flow=dates.length?values[item.day]:null;
@@ -266,6 +277,6 @@ function etfSummary(sym, now=Date.now()) {
     if (Math.sign(values[date.day])!==Math.sign(flow)) break;
     streak++;
   }
-  const status=flow===null?(state.instFetchFailed?'자료 파일 갱신 실패':'검증된 일별 수급 미제공 · 점수 제외'):item.day!==latest?'마지막 정상값 · 지연':holiday?'휴장 · 직전 거래일':'정상';
-  return {flow,usable:item && item.day===latest?flow:null,date:item?.day,holiday,status,sum5:sum(5),sum20:sum(20),streak};
+  const status=check?.disputed?.includes(latest)?'최근 거래일 출처 불일치 · 점수 제외':check?.status==='error'?'수집 실패'+(flow===null?'':' · 마지막 확인값'):flow===null?(state.instFetchFailed?'자료 파일 갱신 실패':'검증된 일별 수급 미제공 · 점수 제외'):item.day!==latest?'마지막 정상값 · 지연':check?.status==='pending'?'재확인 대기 · 점수 제외':holiday?'휴장 · 직전 거래일':'출처 대조 · 잠정';
+  return {flow,usable:item && item.day===latest && (!check || check.status==='ok')?flow:null,date:item?.day,holiday,status,sum5:sum(5),sum20:sum(20),streak};
 }

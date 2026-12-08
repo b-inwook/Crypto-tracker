@@ -1,4 +1,5 @@
 import json, re, urllib.request
+from etf_flows import collect_etf
 from html import unescape
 from datetime import datetime, timezone, timedelta
 
@@ -97,6 +98,12 @@ except Exception as e:
 from math import isfinite
 from pathlib import Path
 
+def merge_series(previous, incoming):
+    rows = {row['day']: row for row in previous}
+    rows.update({row['day']: row for row in incoming})
+    return [rows[day] for day in sorted(rows)[-32:]]
+
+
 observations = data.setdefault('network', {})
 series = {
     'btcMining': ('btc', ['HashRate']),
@@ -119,7 +126,7 @@ for key, (asset, metrics) in series.items():
             parsed.append(dict(day=row['time'][:10], **values))
         if len(parsed) < 2:
             raise ValueError('incomplete series')
-        observation.update(rows=parsed, source=url, status='ok')
+        observation.update(rows=merge_series(observation.get('rows', []), parsed), source=url, status='ok')
     except Exception as error:
         observation['status'] = 'unsupported' if getattr(error, 'code', None) in (401, 403) else 'error'
         print(key, observation['status'])
@@ -132,7 +139,7 @@ try:
               for row in rows if isfinite(row['tvl']) and row['tvl']>0}
     if len(values)<30:
         raise ValueError('incomplete TVL history')
-    tvl.update(source=tvl_url, status='ok', rows=[{'day': day, 'tvlUsd': value} for day, value in values.items()])
+    tvl.update(source=tvl_url, status='ok', rows=merge_series(tvl.get('rows', []), [{'day': day, 'tvlUsd': value} for day, value in values.items()]))
 except Exception as error:
     tvl['status']='error'
     print('TVL:', type(error).__name__)
@@ -166,9 +173,14 @@ try:
         values[side.lower()+'Wait'] = match[2]
     apr = re.search(r'APR: ([\d.]+)%', page)
     stake = re.search(r'Staked ETH: [\d.,]+[MK]? \(([\d.]+)%\)', page)
-    values['stakingPercent'] = float(stake[1]) if stake else None
-    values['networkApr'] = float(apr[1]) if apr else None
     at = datetime.now(timezone.utc)
+    for key, match in [('stakingPercent', stake), ('networkApr', apr)]:
+        if match and 0 <= float(match[1]) <= 100:
+            values[key] = float(match[1])
+            values[key+'At'] = at.isoformat()
+        elif queue.get(key) is not None:
+            values[key] = queue[key]
+            values[key+'At'] = queue.get(key+'At') or queue.get('collectedAt')
     history = queue.get('history', {})
     history[at.date().isoformat()] = values
     queue.update(values, history=dict(sorted(history.items())[-35:]), source=url,
@@ -197,8 +209,7 @@ for asset in ('BTC', 'ETH'):
         obs['status'] = 'error'
         print(asset, 'funding history:', type(error).__name__)
 
-data.update(btcEtfFlowM=None, ethEtfFlowM=None, etfDate=None, etfStatus='unsupported',
-            etfNote='검증된 일별 ETF 거래일 자료 미지원')
+collect_etf(data, get_raw, datetime.now(timezone.utc))
 data['updatedAt'] = datetime.now(timezone.utc).isoformat()
 target = Path('inst_data.json')
 temp = target.with_suffix('.tmp')

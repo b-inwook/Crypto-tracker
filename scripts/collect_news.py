@@ -209,8 +209,9 @@ def update(previous, results, now):
             item.setdefault("firstSeenAt", now)
             item["changedAt"] = now if modified else (old or {}).get("changedAt", now)
             items[item["id"]] = item
+    failed_sources = {source for source, _, error in results if error}
     retained = [item for item in items.values()
-                if max(item["publishedAt"], item["modifiedAt"]) >= now - 14 * DAY]
+                if item["source"] in failed_sources or max(item["publishedAt"], item["modifiedAt"]) >= now - 14 * DAY]
     assign_events(retained)
     return {"version": 1, "attemptAt": now, "sources": statuses,
             "items": sorted(retained, key=lambda item: (-item["changedAt"], -item["publishedAt"], item["id"]))}
