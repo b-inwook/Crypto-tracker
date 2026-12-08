@@ -15,7 +15,7 @@
   "ethEtfFlowM": null,
   "etfDate": null,
   "etfNote": "검증된 일별 ETF 거래일 자료 미지원",
-  "updatedAt": "2026-12-08T10:28:08.023022+00:00",
+  "updatedAt": "2026-12-08T10:45:45.539385+00:00",
   "etfStatus": "unsupported",
   "network": {
     "btcMining": {
@@ -1180,7 +1180,7 @@
       }
     },
     "source": "https://www.validatorqueue.com/",
-    "collectedAt": "2026-12-08T10:28:07.759137+00:00"
+    "collectedAt": "2026-12-08T10:45:45.438371+00:00"
   },
   "fundingHistory": {
     "BTC": {
