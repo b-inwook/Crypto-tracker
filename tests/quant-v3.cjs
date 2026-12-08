@@ -87,3 +87,25 @@ assert.equal(allocate('BTC',plan,action).reason,'');
  run('state.usCalendar=null');
  assert.equal(run("etfSummary('BTC',Date.parse('2026-01-06T22:00Z')).flow"),0);
 }
+
+{
+ const ctx=vm.createContext({});
+ vm.runInContext(read('strategy-v3.js'),ctx);
+ const snap={enough:true,action:'정기매수 한도를 확인하세요.',aggregate:{positive:3,negative:2},outlook:'mixed',
+  articles:[{source:'A',topic:'ETF·수급'},{source:'B',topic:'거시·규제'}],
+  cases:[{id:'flow_pending',caution:'수급 집계 대기',next:'집계 후 재확인'}]};
+ const reading={outlook:'up',evidence:[0,1],caution:'flow_pending'};
+ const valid=(s,r)=>ctx.validGuideReading(s,r);
+ assert(valid(snap,reading));
+ assert(!valid(snap,{...reading,evidence:[0,0]}));
+ assert(!valid(snap,{...reading,evidence:[0,20]}));
+ assert(!valid({...snap,enough:false},reading));
+ assert(!valid(snap,{...reading,caution:'buy'}));
+ for (const outlook of ['up','down','mixed','unknown']) {
+   const lines=ctx.actionGuideLines(snap,{...reading,outlook});
+   assert.equal(lines.length,4);
+   assert.deepEqual(Array.from(lines,row=>row[0]),['뉴스 의견','지금 할 일','조심할 점','다음 확인']);
+   assert.equal(lines[1][1],snap.action);
+ }
+ assert.match(ctx.actionGuideLines(snap,null)[0][1],/불분명/);
+}

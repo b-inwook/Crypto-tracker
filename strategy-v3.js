@@ -244,6 +244,70 @@ function renderV3(sym,res) {
     el.parentElement.hidden=!detail?.[key].length;
   }
 }
+function actionGuideSnapshot(sym, strat, now) {
+  const etf=strat.sources.etf, news=strat.sources.news || {}, a=strat.allocation;
+  const cases=[];
+  const add=(id, caution, next)=>cases.push({id,caution,next});
+  if (strat.risk.critical || strat.risk.score>=80)
+    add('critical','공식 확인된 중대 위험이 있어 신규 매수는 보류하세요.','공식 복구 공지와 위험 판정이 바뀌었는지 확인하세요.');
+  if (etf?.flow>0 && etf.sum5<0)
+    add('flow_reversal','하루 순유입에도 최근 5거래일 합계는 순유출입니다.','새 ETF 집계에서 5거래일 합계도 순유입으로 돌아서는지 보세요.');
+  if (etf?.usable==null)
+    add('flow_pending','ETF 최신 거래일 수급이 비어 있어 기관 매수세를 단정하기 어렵습니다.','다음 ETF 집계가 들어오면 추가매수 한도를 다시 확인하세요.');
+  if (strat.short.score < strat.mid.score && strat.short.score<=55)
+    add('weak_short','중기 점수가 높아도 단기 반등 신호는 약합니다.','다음 일봉 마감 후 단기 신호도 개선되는지 확인하세요.');
+  if (strat.sources.oiChg24h<0 && state.prices[sym].chg<0)
+    add('oi','가격과 미결제약정이 함께 줄었습니다. 바닥 신호로 보긴 이릅니다.','다음 하루 가격과 미결제약정이 함께 회복되는지 보세요.');
+  if (strat.confidence<75 || strat.tier==='보류')
+    add('inputs','판단 자료가 부족합니다. 예정한 주문을 늘리기 전에 수신 상태를 확인하세요.','시세와 수급 자료가 갱신되면 계획을 다시 계산하세요.');
+  if (strat.risk.score===null)
+    add('risk_unknown','공식 위험 점검이 끝나지 않아 안전 여부는 아직 판단하기 어렵습니다.','보안 이슈가 보이면 해당 네트워크의 공식 공지를 확인하세요.');
+  if (!cases.length) add('budget','여러 지정가 주문이 같은 현금을 중복 사용하지 않게 하세요.','주문이 체결되면 잔액과 미체결 예약금을 갱신하세요.');
+
+  let action;
+  if (strat.tier==='보류') action='신규 주문은 보류하고 판정이 풀리는지 확인하세요.';
+  else if (!a.total) action=a.reason || '새로 배정된 금액이 없어 이번 주문은 보류하세요.';
+  else {
+    const parts=[];
+    if (a.regular) parts.push('정기매수 '+formatPlanMoney(a.regular));
+    if (a.extra) parts.push('급락 매수 '+formatPlanMoney(a.extra));
+    action=parts.join(', ')+' 한도 안에서만 검토하세요.'+(a.extra?'':' 급락 추가매수 배정은 없습니다.');
+  }
+
+  const feed=dashboard.data, seen=new Set();
+  const articles=(feed?.items||[]).filter(it=>{
+    const relevant=it.kind!=='notice' && (it.assets.includes(sym)||it.assets.includes('COMMON'));
+    if (!relevant || it.publishedAt>now || now-it.publishedAt>86400000 || seen.has(it.eventId)) return false;
+    seen.add(it.eventId);return true;
+  }).sort((a,b)=>b.publishedAt-a.publishedAt).slice(0,12);
+  const fresh=Object.values(feed?.sources||{}).some(s=>s.ok && s.lastSuccessAt<=now && now-s.lastSuccessAt<6*3600000);
+  const enough=fresh && articles.length>=2 && new Set(articles.map(it=>it.source)).size>=2;
+  const outlook=!enough?'unknown':news.shortFactor>=7?'up':news.shortFactor<=3?'down':'mixed';
+  const aggregate={events:news.shortCnt||0,positive:news.bull24h||0,negative:news.bear24h||0,macro:news.macro24h||0,score:news.shortCnt?news.shortFactor:null};
+  const signature=JSON.stringify([aggregate,outlook,cases.map(c=>c.id),articles.map(it=>[it.id,it.title])]);
+  return {at:now,sym,action,cases,articles,aggregate,enough,outlook,signature};
+}
+function validGuideReading(snap, reading) {
+  if (!reading || !snap.cases.some(c=>c.id===reading.caution) ||
+      !['up','down','mixed','unknown'].includes(reading.outlook) || !Array.isArray(reading.evidence)) return false;
+  if (reading.evidence.some(i=>!Number.isInteger(i)||i<0||i>=snap.articles.length)) return false;
+  if (!snap.enough && reading.outlook!=='unknown') return false;
+  if (['up','down'].includes(reading.outlook))
+    return new Set(reading.evidence.map(i=>snap.articles[i].source)).size>=2;
+  return true;
+}
+function actionGuideLines(snap, reading) {
+  const focus=snap.cases[0].id==='critical'?snap.cases[0]:snap.cases.find(c=>c.id===reading?.caution)||snap.cases[0];
+  const outlook=reading?.outlook||snap.outlook;
+  const mixed=snap.aggregate.positive && snap.aggregate.negative
+    ?'호재와 악재가 섞여 단기 방향은 불분명합니다.':'최근 보도에서 단기 방향을 가를 신호가 약합니다.';
+  const opinion={up:'최근 보도는 단기 상승 쪽에 무게를 싣습니다.',down:'최근 보도는 단기 하락 압력이 더 크다는 쪽입니다.',
+    mixed,unknown:'최근 보도만으로는 단기 등락을 판단할 근거가 부족합니다.'}[outlook];
+  const topics=new Set(['보안','ETF·수급','거시·규제','네트워크·스테이킹','기관·인물']);
+  const topic=reading?.evidence.map(i=>snap.articles[i].topic).find(t=>topics.has(t));
+  return [['뉴스 의견',topic && ['up','down'].includes(outlook)?topic+' 보도를 보면 '+opinion.replace('최근 보도는 ',''):opinion],
+    ['지금 할 일',snap.action],['조심할 점',focus.caution],['다음 확인',focus.next]];
+}
 function captureBriefing(sym,strat,at) {
   const r=buildLocalQuantBriefing(sym,strat), d=strategyDetails(sym,strat);
   const strip=s=>s.replace(/<[^>]+>/g,'');
