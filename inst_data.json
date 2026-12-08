@@ -15,7 +15,7 @@
   "ethEtfFlowM": -33.6,
   "etfDate": "2026-12-07",
   "etfNote": "Farside 및 CryptoETF.today 공개 자료 대조 · 백만 USD · 잠정 집계",
-  "updatedAt": "2026-12-08T13:13:59.852978+00:00",
+  "updatedAt": "2026-12-08T22:10:46.458453+00:00",
   "etfStatus": "verified",
   "network": {
     "btcMining": {
@@ -758,131 +758,131 @@
       "rows": [
         {
           "day": "2026-11-07",
-          "tvlUsd": 43012608766
+          "tvlUsd": 43012611226
         },
         {
           "day": "2026-11-08",
-          "tvlUsd": 43021487106
+          "tvlUsd": 43021489566
         },
         {
           "day": "2026-11-09",
-          "tvlUsd": 41838934000
+          "tvlUsd": 41838936337
         },
         {
           "day": "2026-11-10",
-          "tvlUsd": 41633992828
+          "tvlUsd": 41633995172
         },
         {
           "day": "2026-11-11",
-          "tvlUsd": 40495400053
+          "tvlUsd": 40495402307
         },
         {
           "day": "2026-11-12",
-          "tvlUsd": 40863823568
+          "tvlUsd": 40863825828
         },
         {
           "day": "2026-11-13",
-          "tvlUsd": 40145260811
+          "tvlUsd": 40145263029
         },
         {
           "day": "2026-11-14",
-          "tvlUsd": 38815062646
+          "tvlUsd": 38815064766
         },
         {
           "day": "2026-11-15",
-          "tvlUsd": 36791703686
+          "tvlUsd": 36791705632
         },
         {
           "day": "2026-11-16",
-          "tvlUsd": 37554143891
+          "tvlUsd": 37554145909
         },
         {
           "day": "2026-11-17",
-          "tvlUsd": 37431789178
+          "tvlUsd": 37431791180
         },
         {
           "day": "2026-11-18",
-          "tvlUsd": 37388006821
+          "tvlUsd": 37388008825
         },
         {
           "day": "2026-11-19",
-          "tvlUsd": 36834652211
+          "tvlUsd": 36834654164
         },
         {
           "day": "2026-11-20",
-          "tvlUsd": 36353442047
+          "tvlUsd": 36353443978
         },
         {
           "day": "2026-11-21",
-          "tvlUsd": 34682691535
+          "tvlUsd": 34682693315
         },
         {
           "day": "2026-11-22",
-          "tvlUsd": 35671644478
+          "tvlUsd": 35671646327
         },
         {
           "day": "2026-11-23",
-          "tvlUsd": 36499254309
+          "tvlUsd": 36499256200
         },
         {
           "day": "2026-11-24",
-          "tvlUsd": 36271639986
+          "tvlUsd": 36271641866
         },
         {
           "day": "2026-11-25",
-          "tvlUsd": 35956202886
+          "tvlUsd": 35956204732
         },
         {
           "day": "2026-11-26",
-          "tvlUsd": 36458817511
+          "tvlUsd": 36458819372
         },
         {
           "day": "2026-11-27",
-          "tvlUsd": 36574078781
+          "tvlUsd": 36574080637
         },
         {
           "day": "2026-11-28",
-          "tvlUsd": 36360336491
+          "tvlUsd": 36360338318
         },
         {
           "day": "2026-11-29",
-          "tvlUsd": 36032287196
+          "tvlUsd": 36032289006
         },
         {
           "day": "2026-11-30",
-          "tvlUsd": 36260279997
+          "tvlUsd": 36260281817
         },
         {
           "day": "2026-12-01",
-          "tvlUsd": 36180042765
+          "tvlUsd": 36180044595
         },
         {
           "day": "2026-12-02",
-          "tvlUsd": 36256312882
+          "tvlUsd": 36256314710
         },
         {
           "day": "2026-12-03",
-          "tvlUsd": 36107195554
+          "tvlUsd": 36107197364
         },
         {
           "day": "2026-12-04",
-          "tvlUsd": 34986060726
+          "tvlUsd": 34986062500
         },
         {
           "day": "2026-12-05",
-          "tvlUsd": 31638896084
+          "tvlUsd": 31638897639
         },
         {
           "day": "2026-12-06",
-          "tvlUsd": 30632590563
+          "tvlUsd": 30632592025
         },
         {
           "day": "2026-12-07",
-          "tvlUsd": 32104394555
+          "tvlUsd": 32104396131
         },
         {
           "day": "2026-12-08",
-          "tvlUsd": 32461542558
+          "tvlUsd": 32147467277
         }
       ]
     }
@@ -1147,12 +1147,12 @@
   },
   "validatorQueue": {
     "status": "ok",
-    "entryEth": 492246,
-    "entryWait": "8 days, 21 hours",
-    "exitEth": 1211156,
-    "exitWait": "20 days, 24 hours",
-    "stakingPercent": 36.52,
-    "networkApr": 2.4,
+    "entryEth": 475062,
+    "entryWait": "8 days, 14 hours",
+    "exitEth": 1206117,
+    "exitWait": "20 days, 21 hours",
+    "stakingPercent": 36.44,
+    "networkApr": 2.38,
     "history": {
       "2026-12-06": {
         "entryEth": 539744,
@@ -1171,20 +1171,20 @@
         "networkApr": 2.43
       },
       "2026-12-08": {
-        "entryEth": 492246,
-        "entryWait": "8 days, 21 hours",
-        "exitEth": 1211156,
-        "exitWait": "20 days, 24 hours",
-        "stakingPercent": 36.52,
-        "stakingPercentAt": "2026-12-08T13:13:58.715732+00:00",
-        "networkApr": 2.4,
-        "networkAprAt": "2026-12-08T13:13:58.715732+00:00"
+        "entryEth": 475062,
+        "entryWait": "8 days, 14 hours",
+        "exitEth": 1206117,
+        "exitWait": "20 days, 21 hours",
+        "stakingPercent": 36.44,
+        "stakingPercentAt": "2026-12-08T22:10:46.076027+00:00",
+        "networkApr": 2.38,
+        "networkAprAt": "2026-12-08T22:10:46.076027+00:00"
       }
     },
     "source": "https://www.validatorqueue.com/",
-    "collectedAt": "2026-12-08T13:13:58.715732+00:00",
-    "stakingPercentAt": "2026-12-08T13:13:58.715732+00:00",
-    "networkAprAt": "2026-12-08T13:13:58.715732+00:00"
+    "collectedAt": "2026-12-08T22:10:46.076027+00:00",
+    "stakingPercentAt": "2026-12-08T22:10:46.076027+00:00",
+    "networkAprAt": "2026-12-08T22:10:46.076027+00:00"
   },
   "fundingHistory": {
     "BTC": {
@@ -1230,7 +1230,7 @@
   },
   "etfChecks": {
     "btc": {
-      "attemptAt": "2026-12-08T13:13:59.023903+00:00",
+      "attemptAt": "2026-12-08T22:10:46.189979+00:00",
       "sources": [
         "https://raw.githubusercontent.com/haturatu/crypto-etf-flow/main/etf_btc.csv",
         "https://raw.githubusercontent.com/bsw4271-creator/crypto-etf-data/main/data/flows/BTC.json"
@@ -1239,16 +1239,16 @@
         "2026-10-07",
         "2026-10-21"
       ],
-      "status": "ok"
+      "status": "pending"
     },
     "eth": {
-      "attemptAt": "2026-12-08T13:13:59.023903+00:00",
+      "attemptAt": "2026-12-08T22:10:46.189979+00:00",
       "sources": [
         "https://raw.githubusercontent.com/haturatu/crypto-etf-flow/main/etf_eth.csv",
         "https://raw.githubusercontent.com/bsw4271-creator/crypto-etf-data/main/data/flows/ETH.json"
       ],
       "disputed": [],
-      "status": "ok"
+      "status": "pending"
     }
   },
   "etfHistory": {
