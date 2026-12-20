@@ -15,15 +15,11 @@
   "ethEtfFlowM": 43.0,
   "etfDate": "2026-12-18",
   "etfNote": "Farside 및 CryptoETF.today 공개 자료 대조 · 백만 USD · 잠정 집계",
-  "updatedAt": "2026-12-19T19:51:08.073163+00:00",
+  "updatedAt": "2026-12-20T05:04:52.035531+00:00",
   "etfStatus": "verified",
   "network": {
     "btcMining": {
       "rows": [
-        {
-          "day": "2026-11-17",
-          "HashRate": 998617264.4256586
-        },
         {
           "day": "2026-11-18",
           "HashRate": 1052234303.161751
@@ -147,6 +143,10 @@
         {
           "day": "2026-12-18",
           "HashRate": 789985162.2896308
+        },
+        {
+          "day": "2026-12-19",
+          "HashRate": 890407008.7117267
         }
       ],
       "source": "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=HashRate&page_size=32&paging_from=end",
@@ -154,12 +154,6 @@
     },
     "ethActivity": {
       "rows": [
-        {
-          "day": "2026-11-17",
-          "AdrActCnt": 1158734.0,
-          "TxCnt": 2116333.0,
-          "SplyCur": 122229074.70949323
-        },
         {
           "day": "2026-11-18",
           "AdrActCnt": 757311.0,
@@ -345,6 +339,12 @@
           "AdrActCnt": 812408.0,
           "TxCnt": 1982350.0,
           "SplyCur": 122315794.77793658
+        },
+        {
+          "day": "2026-12-19",
+          "AdrActCnt": 762860.0,
+          "TxCnt": 1716412.0,
+          "SplyCur": 122318773.2108575
         }
       ],
       "source": "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=eth&metrics=AdrActCnt,TxCnt,SplyCur&page_size=32&paging_from=end",
@@ -352,10 +352,6 @@
     },
     "btcValuation": {
       "rows": [
-        {
-          "day": "2026-11-17",
-          "CapMVRVCur": 1.211898741449905
-        },
         {
           "day": "2026-11-18",
           "CapMVRVCur": 1.176184053390178
@@ -479,6 +475,10 @@
         {
           "day": "2026-12-18",
           "CapMVRVCur": 0.918760196924459
+        },
+        {
+          "day": "2026-12-19",
+          "CapMVRVCur": 0.9458124558656928
         }
       ],
       "source": "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=CapMVRVCur&page_size=32&paging_from=end",
@@ -486,10 +486,6 @@
     },
     "ethValuation": {
       "rows": [
-        {
-          "day": "2026-11-17",
-          "CapMVRVCur": 0.8829980108885264
-        },
         {
           "day": "2026-11-18",
           "CapMVRVCur": 0.8644819200209088
@@ -613,6 +609,10 @@
         {
           "day": "2026-12-18",
           "CapMVRVCur": 0.8104591451432691
+        },
+        {
+          "day": "2026-12-19",
+          "CapMVRVCur": 0.8317307330670933
         }
       ],
       "source": "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=eth&metrics=CapMVRVCur&page_size=32&paging_from=end",
@@ -620,10 +620,6 @@
     },
     "ethFees": {
       "rows": [
-        {
-          "day": "2026-11-17",
-          "FeeTotNtv": 157.53396927864213
-        },
         {
           "day": "2026-11-18",
           "FeeTotNtv": 142.06679037777087
@@ -747,6 +743,10 @@
         {
           "day": "2026-12-18",
           "FeeTotNtv": 131.42835198034564
+        },
+        {
+          "day": "2026-12-19",
+          "FeeTotNtv": 79.0355446550232
         }
       ],
       "source": "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=eth&metrics=FeeTotNtv&page_size=32&paging_from=end",
@@ -756,10 +756,6 @@
       "source": "https://api.llama.fi/v2/historicalChainTvl/Ethereum",
       "status": "ok",
       "rows": [
-        {
-          "day": "2026-11-18",
-          "tvlUsd": 37388552859
-        },
         {
           "day": "2026-11-19",
           "tvlUsd": 36834583205
@@ -882,19 +878,19 @@
         },
         {
           "day": "2026-12-19",
-          "tvlUsd": 32774379922
+          "tvlUsd": 32510808027
+        },
+        {
+          "day": "2026-12-20",
+          "tvlUsd": 32782983221
         }
       ]
     }
   },
   "usCalendar": {
-    "from": "2026-10-05",
-    "through": "2027-01-02",
+    "from": "2026-10-06",
+    "through": "2027-01-03",
     "sessions": [
-      {
-        "day": "2026-10-05",
-        "close": 1791230400000
-      },
       {
         "day": "2026-10-06",
         "close": 1791316800000
@@ -1143,12 +1139,12 @@
   },
   "validatorQueue": {
     "status": "ok",
-    "entryEth": 281671,
-    "entryWait": "5 days, 2 hours",
-    "exitEth": 1472397,
-    "exitWait": "26 days, 14 hours",
+    "entryEth": 260202,
+    "entryWait": "4 days, 17 hours",
+    "exitEth": 1444038,
+    "exitWait": "26 days, 4 hours",
     "stakingPercent": 36.46,
-    "networkApr": 2.43,
+    "networkApr": 2.44,
     "history": {
       "2026-12-06": {
         "entryEth": 539744,
@@ -1285,12 +1281,22 @@
         "stakingPercentAt": "2026-12-19T19:50:59.464592+00:00",
         "networkApr": 2.43,
         "networkAprAt": "2026-12-19T19:50:59.464592+00:00"
+      },
+      "2026-12-20": {
+        "entryEth": 260202,
+        "entryWait": "4 days, 17 hours",
+        "exitEth": 1444038,
+        "exitWait": "26 days, 4 hours",
+        "stakingPercent": 36.46,
+        "stakingPercentAt": "2026-12-20T05:04:41.823517+00:00",
+        "networkApr": 2.44,
+        "networkAprAt": "2026-12-20T05:04:41.823517+00:00"
       }
     },
     "source": "https://www.validatorqueue.com/",
-    "collectedAt": "2026-12-19T19:50:59.464592+00:00",
-    "stakingPercentAt": "2026-12-19T19:50:59.464592+00:00",
-    "networkAprAt": "2026-12-19T19:50:59.464592+00:00"
+    "collectedAt": "2026-12-20T05:04:41.823517+00:00",
+    "stakingPercentAt": "2026-12-20T05:04:41.823517+00:00",
+    "networkAprAt": "2026-12-20T05:04:41.823517+00:00"
   },
   "fundingHistory": {
     "BTC": {
@@ -1336,7 +1342,7 @@
   },
   "etfChecks": {
     "btc": {
-      "attemptAt": "2026-12-19T19:51:07.827178+00:00",
+      "attemptAt": "2026-12-20T05:04:51.017572+00:00",
       "sources": [
         "https://raw.githubusercontent.com/haturatu/crypto-etf-flow/main/etf_btc.csv",
         "https://raw.githubusercontent.com/bsw4271-creator/crypto-etf-data/main/data/flows/BTC.json"
@@ -1350,7 +1356,7 @@
       "status": "ok"
     },
     "eth": {
-      "attemptAt": "2026-12-19T19:51:07.827178+00:00",
+      "attemptAt": "2026-12-20T05:04:51.017572+00:00",
       "sources": [
         "https://raw.githubusercontent.com/haturatu/crypto-etf-flow/main/etf_eth.csv",
         "https://raw.githubusercontent.com/bsw4271-creator/crypto-etf-data/main/data/flows/ETH.json"
