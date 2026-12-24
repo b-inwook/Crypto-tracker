@@ -11,11 +11,11 @@
   "bmnrCashB": 0.48,
   "bmnrFilingDate": "2026-11-09",
   "bmnrSecUrl": "https://www.sec.gov/edgar/browse/?CIK=0001829311",
-  "btcEtfFlowM": -77.3,
-  "ethEtfFlowM": -32.5,
-  "etfDate": "2026-12-22",
+  "btcEtfFlowM": 19.8,
+  "ethEtfFlowM": -13.7,
+  "etfDate": "2026-12-23",
   "etfNote": "Farside 및 CryptoETF.today 공개 자료 대조 · 백만 USD · 잠정 집계",
-  "updatedAt": "2026-12-24T06:08:51.849890+00:00",
+  "updatedAt": "2026-12-24T15:43:19.627070+00:00",
   "etfStatus": "verified",
   "network": {
     "btcMining": {
@@ -882,7 +882,7 @@
         },
         {
           "day": "2026-12-24",
-          "tvlUsd": 32661091110
+          "tvlUsd": 33268813933
         }
       ]
     }
@@ -1139,11 +1139,11 @@
   },
   "validatorQueue": {
     "status": "ok",
-    "entryEth": 190636,
-    "entryWait": "3 days, 8 hours",
-    "exitEth": 1354956,
-    "exitWait": "24 days, 15 hours",
-    "stakingPercent": 36.47,
+    "entryEth": 177207,
+    "entryWait": "3 days, 2 hours",
+    "exitEth": 1335774,
+    "exitWait": "24 days, 8 hours",
+    "stakingPercent": 36.48,
     "networkApr": 2.4,
     "history": {
       "2026-12-06": {
@@ -1323,20 +1323,20 @@
         "networkAprAt": "2026-12-23T21:20:53.683828+00:00"
       },
       "2026-12-24": {
-        "entryEth": 190636,
-        "entryWait": "3 days, 8 hours",
-        "exitEth": 1354956,
-        "exitWait": "24 days, 15 hours",
-        "stakingPercent": 36.47,
-        "stakingPercentAt": "2026-12-24T06:08:51.049932+00:00",
+        "entryEth": 177207,
+        "entryWait": "3 days, 2 hours",
+        "exitEth": 1335774,
+        "exitWait": "24 days, 8 hours",
+        "stakingPercent": 36.48,
+        "stakingPercentAt": "2026-12-24T15:43:18.875603+00:00",
         "networkApr": 2.4,
-        "networkAprAt": "2026-12-24T06:08:51.049932+00:00"
+        "networkAprAt": "2026-12-24T15:43:18.875603+00:00"
       }
     },
     "source": "https://www.validatorqueue.com/",
-    "collectedAt": "2026-12-24T06:08:51.049932+00:00",
-    "stakingPercentAt": "2026-12-24T06:08:51.049932+00:00",
-    "networkAprAt": "2026-12-24T06:08:51.049932+00:00"
+    "collectedAt": "2026-12-24T15:43:18.875603+00:00",
+    "stakingPercentAt": "2026-12-24T15:43:18.875603+00:00",
+    "networkAprAt": "2026-12-24T15:43:18.875603+00:00"
   },
   "fundingHistory": {
     "BTC": {
@@ -1382,7 +1382,7 @@
   },
   "etfChecks": {
     "btc": {
-      "attemptAt": "2026-12-24T06:08:51.235785+00:00",
+      "attemptAt": "2026-12-24T15:43:19.306031+00:00",
       "sources": [
         "https://raw.githubusercontent.com/haturatu/crypto-etf-flow/main/etf_btc.csv",
         "https://raw.githubusercontent.com/bsw4271-creator/crypto-etf-data/main/data/flows/BTC.json"
@@ -1390,21 +1390,18 @@
       "disputed": [
         "2026-10-21",
         "2026-12-10",
-        "2026-12-15",
-        "2026-12-23"
+        "2026-12-15"
       ],
-      "status": "pending"
+      "status": "ok"
     },
     "eth": {
-      "attemptAt": "2026-12-24T06:08:51.235785+00:00",
+      "attemptAt": "2026-12-24T15:43:19.306031+00:00",
       "sources": [
         "https://raw.githubusercontent.com/haturatu/crypto-etf-flow/main/etf_eth.csv",
         "https://raw.githubusercontent.com/bsw4271-creator/crypto-etf-data/main/data/flows/ETH.json"
       ],
-      "disputed": [
-        "2026-12-23"
-      ],
-      "status": "pending"
+      "disputed": [],
+      "status": "ok"
     }
   },
   "etfHistory": {
@@ -1462,7 +1459,8 @@
       "2026-12-17": -89.4,
       "2026-12-18": 12.6,
       "2026-12-21": -216.6,
-      "2026-12-22": -77.3
+      "2026-12-22": -77.3,
+      "2026-12-23": 19.8
     },
     "eth": {
       "2026-10-05": -50.8,
@@ -1520,11 +1518,12 @@
       "2026-12-17": 49.2,
       "2026-12-18": 43.0,
       "2026-12-21": 26.6,
-      "2026-12-22": -32.5
+      "2026-12-22": -32.5,
+      "2026-12-23": -13.7
     }
   },
-  "btcEtfDate": "2026-12-22",
-  "ethEtfDate": "2026-12-22",
+  "btcEtfDate": "2026-12-23",
+  "ethEtfDate": "2026-12-23",
   "fedReserves": {
     "day": "2026-12-16",
     "millionUsd": 2995713.0,
