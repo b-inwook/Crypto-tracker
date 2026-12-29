@@ -11,11 +11,11 @@
   "bmnrCashB": 0.48,
   "bmnrFilingDate": "2026-11-09",
   "bmnrSecUrl": "https://www.sec.gov/edgar/browse/?CIK=0001829311",
-  "btcEtfFlowM": 281.7,
-  "ethEtfFlowM": 36.4,
-  "etfDate": "2026-12-24",
+  "btcEtfFlowM": 147.8,
+  "ethEtfFlowM": -9.7,
+  "etfDate": "2026-12-28",
   "etfNote": "Farside 및 CryptoETF.today 공개 자료 대조 · 백만 USD · 잠정 집계",
-  "updatedAt": "2026-12-29T07:11:16.807344+00:00",
+  "updatedAt": "2026-12-29T16:33:47.302441+00:00",
   "etfStatus": "verified",
   "network": {
     "btcMining": {
@@ -878,11 +878,11 @@
         },
         {
           "day": "2026-12-28",
-          "tvlUsd": 33540523000
+          "tvlUsd": 33540523989
         },
         {
           "day": "2026-12-29",
-          "tvlUsd": 33377013192
+          "tvlUsd": 32999637945
         }
       ]
     }
@@ -1139,11 +1139,11 @@
   },
   "validatorQueue": {
     "status": "ok",
-    "entryEth": 53228,
-    "entryWait": "22 hours, 11 minutes",
-    "exitEth": 1170175,
-    "exitWait": "21 days, 10 hours",
-    "stakingPercent": 36.37,
+    "entryEth": 52138,
+    "entryWait": "21 hours, 46 minutes",
+    "exitEth": 1149960,
+    "exitWait": "21 days, 1 hour",
+    "stakingPercent": 36.39,
     "networkApr": 2.41,
     "history": {
       "2026-12-06": {
@@ -1373,20 +1373,20 @@
         "networkAprAt": "2026-12-28T19:03:28.700886+00:00"
       },
       "2026-12-29": {
-        "entryEth": 53228,
-        "entryWait": "22 hours, 11 minutes",
-        "exitEth": 1170175,
-        "exitWait": "21 days, 10 hours",
-        "stakingPercent": 36.37,
-        "stakingPercentAt": "2026-12-29T07:11:15.724367+00:00",
+        "entryEth": 52138,
+        "entryWait": "21 hours, 46 minutes",
+        "exitEth": 1149960,
+        "exitWait": "21 days, 1 hour",
+        "stakingPercent": 36.39,
+        "stakingPercentAt": "2026-12-29T16:33:46.867710+00:00",
         "networkApr": 2.41,
-        "networkAprAt": "2026-12-29T07:11:15.724367+00:00"
+        "networkAprAt": "2026-12-29T16:33:46.867710+00:00"
       }
     },
     "source": "https://www.validatorqueue.com/",
-    "collectedAt": "2026-12-29T07:11:15.724367+00:00",
-    "stakingPercentAt": "2026-12-29T07:11:15.724367+00:00",
-    "networkAprAt": "2026-12-29T07:11:15.724367+00:00"
+    "collectedAt": "2026-12-29T16:33:46.867710+00:00",
+    "stakingPercentAt": "2026-12-29T16:33:46.867710+00:00",
+    "networkAprAt": "2026-12-29T16:33:46.867710+00:00"
   },
   "fundingHistory": {
     "BTC": {
@@ -1432,7 +1432,7 @@
   },
   "etfChecks": {
     "btc": {
-      "attemptAt": "2026-12-29T07:11:16.170020+00:00",
+      "attemptAt": "2026-12-29T16:33:46.964752+00:00",
       "sources": [
         "https://raw.githubusercontent.com/haturatu/crypto-etf-flow/main/etf_btc.csv",
         "https://raw.githubusercontent.com/bsw4271-creator/crypto-etf-data/main/data/flows/BTC.json"
@@ -1440,21 +1440,18 @@
       "disputed": [
         "2026-10-21",
         "2026-12-10",
-        "2026-12-15",
-        "2026-12-28"
+        "2026-12-15"
       ],
-      "status": "pending"
+      "status": "ok"
     },
     "eth": {
-      "attemptAt": "2026-12-29T07:11:16.170020+00:00",
+      "attemptAt": "2026-12-29T16:33:46.964752+00:00",
       "sources": [
         "https://raw.githubusercontent.com/haturatu/crypto-etf-flow/main/etf_eth.csv",
         "https://raw.githubusercontent.com/bsw4271-creator/crypto-etf-data/main/data/flows/ETH.json"
       ],
-      "disputed": [
-        "2026-12-28"
-      ],
-      "status": "pending"
+      "disputed": [],
+      "status": "ok"
     }
   },
   "etfHistory": {
@@ -1514,7 +1511,8 @@
       "2026-12-21": -216.6,
       "2026-12-22": -77.3,
       "2026-12-23": 19.8,
-      "2026-12-24": 281.7
+      "2026-12-24": 281.7,
+      "2026-12-28": 147.8
     },
     "eth": {
       "2026-10-05": -50.8,
@@ -1574,11 +1572,12 @@
       "2026-12-21": 26.6,
       "2026-12-22": -32.5,
       "2026-12-23": -13.7,
-      "2026-12-24": 36.4
+      "2026-12-24": 36.4,
+      "2026-12-28": -9.7
     }
   },
-  "btcEtfDate": "2026-12-24",
-  "ethEtfDate": "2026-12-24",
+  "btcEtfDate": "2026-12-28",
+  "ethEtfDate": "2026-12-28",
   "fedReserves": {
     "day": "2026-12-23",
     "millionUsd": 2950373.0,
