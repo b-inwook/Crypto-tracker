@@ -15,7 +15,7 @@
   "ethEtfFlowM": 21.9,
   "etfDate": "2026-12-30",
   "etfNote": "Farside 및 CryptoETF.today 공개 자료 대조 · 백만 USD · 잠정 집계",
-  "updatedAt": "2027-01-01T06:58:02.574256+00:00",
+  "updatedAt": "2027-01-01T16:43:20.699937+00:00",
   "etfStatus": "verified",
   "network": {
     "btcMining": {
@@ -858,31 +858,31 @@
         },
         {
           "day": "2026-12-26",
-          "tvlUsd": 33658299219
+          "tvlUsd": 33658299274
         },
         {
           "day": "2026-12-27",
-          "tvlUsd": 33596010692
+          "tvlUsd": 33596010747
         },
         {
           "day": "2026-12-28",
-          "tvlUsd": 33540524073
+          "tvlUsd": 33540524128
         },
         {
           "day": "2026-12-29",
-          "tvlUsd": 33334555180
+          "tvlUsd": 33334555234
         },
         {
           "day": "2026-12-30",
-          "tvlUsd": 32814783240
+          "tvlUsd": 32814783295
         },
         {
           "day": "2026-12-31",
-          "tvlUsd": 33681222505
+          "tvlUsd": 33681222560
         },
         {
           "day": "2027-01-01",
-          "tvlUsd": 33259469083
+          "tvlUsd": 33407388376
         }
       ]
     }
@@ -1143,12 +1143,12 @@
   },
   "validatorQueue": {
     "status": "ok",
-    "entryEth": 3712,
-    "entryWait": "1 hour, 36 minutes",
-    "exitEth": 1151726,
-    "exitWait": "21 days, 2 hours",
-    "stakingPercent": 36.37,
-    "networkApr": 2.39,
+    "entryEth": 5829,
+    "entryWait": "2 hours, 27 minutes",
+    "exitEth": 1130904,
+    "exitWait": "20 days, 18 hours",
+    "stakingPercent": 36.36,
+    "networkApr": 2.4,
     "history": {
       "2026-12-06": {
         "entryEth": 539744,
@@ -1407,20 +1407,20 @@
         "networkAprAt": "2026-12-31T16:26:58.957641+00:00"
       },
       "2027-01-01": {
-        "entryEth": 3712,
-        "entryWait": "1 hour, 36 minutes",
-        "exitEth": 1151726,
-        "exitWait": "21 days, 2 hours",
-        "stakingPercent": 36.37,
-        "stakingPercentAt": "2027-01-01T06:58:01.391510+00:00",
-        "networkApr": 2.39,
-        "networkAprAt": "2027-01-01T06:58:01.391510+00:00"
+        "entryEth": 5829,
+        "entryWait": "2 hours, 27 minutes",
+        "exitEth": 1130904,
+        "exitWait": "20 days, 18 hours",
+        "stakingPercent": 36.36,
+        "stakingPercentAt": "2027-01-01T16:43:19.615359+00:00",
+        "networkApr": 2.4,
+        "networkAprAt": "2027-01-01T16:43:19.615359+00:00"
       }
     },
     "source": "https://www.validatorqueue.com/",
-    "collectedAt": "2027-01-01T06:58:01.391510+00:00",
-    "stakingPercentAt": "2027-01-01T06:58:01.391510+00:00",
-    "networkAprAt": "2027-01-01T06:58:01.391510+00:00"
+    "collectedAt": "2027-01-01T16:43:19.615359+00:00",
+    "stakingPercentAt": "2027-01-01T16:43:19.615359+00:00",
+    "networkAprAt": "2027-01-01T16:43:19.615359+00:00"
   },
   "fundingHistory": {
     "BTC": {
@@ -1466,7 +1466,7 @@
   },
   "etfChecks": {
     "btc": {
-      "attemptAt": "2027-01-01T06:58:02.016094+00:00",
+      "attemptAt": "2027-01-01T16:43:19.861754+00:00",
       "sources": [
         "https://raw.githubusercontent.com/haturatu/crypto-etf-flow/main/etf_btc.csv",
         "https://raw.githubusercontent.com/bsw4271-creator/crypto-etf-data/main/data/flows/BTC.json"
@@ -1474,17 +1474,20 @@
       "disputed": [
         "2026-10-21",
         "2026-12-10",
-        "2026-12-15"
+        "2026-12-15",
+        "2026-12-31"
       ],
       "status": "pending"
     },
     "eth": {
-      "attemptAt": "2027-01-01T06:58:02.016094+00:00",
+      "attemptAt": "2027-01-01T16:43:19.861754+00:00",
       "sources": [
         "https://raw.githubusercontent.com/haturatu/crypto-etf-flow/main/etf_eth.csv",
         "https://raw.githubusercontent.com/bsw4271-creator/crypto-etf-data/main/data/flows/ETH.json"
       ],
-      "disputed": [],
+      "disputed": [
+        "2026-12-31"
+      ],
       "status": "pending"
     }
   },
